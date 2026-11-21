@@ -526,3 +526,35 @@ default = false
   [[modules.post_install]]
   command = "os/windows/scripts/install-gentle-shell.ps1"
   os = ["windows"]
+
+# ─── Optional: Shoin (distraction-free Markdown reader/writer) ──────────
+
+[[modules]]
+id = "shoin"
+name = "Shoin"
+description = "Shoin Markdown reader/writer for HatNotes: fish `md` and `notes`, nvim <leader>mr/<leader>mw, Super+Alt+N (all inert without shoin)"
+default = false
+os = ["linux"]
+
+  [[modules.links]]
+  src = "common/fish/functions/md.fish"
+  dst = "~/.config/fish/functions/md.fish"
+
+  [[modules.links]]
+  src = "common/fish/functions/notes.fish"
+  dst = "~/.config/fish/functions/notes.fish"
+
+  [[modules.links]]
+  src = "common/bin/shoin-preview"
+  dst = "~/.local/bin/shoin-preview"
+
+  [[modules.post_install]]
+  # The installer does not install AUR packages yet, so Shoin is built with
+  # cargo into ~/.local/bin (on PATH, no sudo). Idempotent; without cargo it
+  # only prints how to install it.
+  command = "command -v shoin >/dev/null 2>&1 || { command -v cargo >/dev/null 2>&1 && cargo install --locked --root ~/.local shoin; } || echo 'shoin: install it with `yay -S shoin` or `cargo install --locked --root ~/.local shoin`' >&2"
+  os = ["linux"]
+
+[modules.packages]
+aur = ["shoin"]
+pacman = ["fzf", "fd", "util-linux"]

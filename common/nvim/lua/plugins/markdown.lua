@@ -107,6 +107,8 @@ return {
 				{ "<leader>mz", desc = "Zen mode  (<leader>zz)", icon = "🧘" },
 				{ "<leader>mp", desc = "Paste image  (Ctrl+V)", icon = "🖼" },
 				{ "<leader>mP", desc = "Markdown preview  (:MarkdownPreview)", icon = "👁" },
+				{ "<leader>mr", desc = "Read in Shoin  (if installed)", icon = "📖" },
+				{ "<leader>mw", desc = "Write in Shoin, zen  (if installed)", icon = "✍" },
 
 				-- Obsidian (actual keymaps: <leader>o*)
 				{ "<leader>mo", group = "Obsidian  (<leader>o)", icon = "📁" },

@@ -1,0 +1,14 @@
+#!/bin/sh
+# Render a Markdown file with Shoin's styling for previews (fzf, pickers).
+# `shoin -p` only styles its output on a terminal, and previews have none, so
+# it runs under a pseudo-terminal sized to the preview pane.
+#   shoin-preview FILE
+[ -n "$1" ] || { echo "usage: shoin-preview FILE" >&2; exit 2; }
+command -v shoin >/dev/null 2>&1 || { cat -- "$1"; exit; }
+
+SHOIN_FILE=$1 \
+SHOIN_COLS=${FZF_PREVIEW_COLUMNS:-${COLUMNS:-80}} \
+SHOIN_ROWS=${FZF_PREVIEW_LINES:-${LINES:-40}} \
+SHELL=/bin/sh \
+script -qec 'stty cols "$SHOIN_COLS" rows "$SHOIN_ROWS"; exec shoin -p "$SHOIN_FILE"' /dev/null </dev/null |
+  tr -d '\r'

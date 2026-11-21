@@ -1,0 +1,27 @@
+# Shoin: distraction-free Markdown reader/editor next to nvim + Obsidian
+
+Shoin (github.com/nol00p/Shoin, v0.2.4, Rust, AUR `shoin`) reads and edits the HatNotes vault without replacing nvim/obsidian.nvim.
+Everything is optional: an opt-in HatDots module, and every hook checks that `shoin` is installed.
+
+## Specs
+
+- **S1 — Install without sudo.** `cargo install --locked --root ~/.local shoin` puts `shoin` in `~/.local/bin` (on PATH). The HatDots installer does not install AUR packages yet (installer/README.md), so the module documents `aur = ["shoin"]` and the cargo command.
+- **S2 — From nvim, open the current note.** In markdown buffers: one key opens the current file in Shoin read-only (`shoin -R <file>`), another opens it to write in Shoin (zen). Both in a floating terminal; on close, nvim reloads the buffer (`checktime`). If `shoin` is not executable, the keys are not created.
+- **S3 — Markdown reader in the terminal.** A fish command `md FILE` (or piped input) prints rendered Markdown with Shoin (`shoin -p`, paged when long), and a fish command `notes` picks a note in `~/HatNotes` with fzf, previewing each with `shoin -p`, and opens the choice in Shoin read-only.
+- **S4 — Desktop shortcut for HatNotes.** A Hyprland key opens Shoin on `~/HatNotes` in a floating Ghostty window. Bound only when `shoin` is installed (same pattern as voice-agent).
+- **S5 — Optional HatDots module.** A `shoin` module in `modules.toml` (`default = false`, linux) links the fish functions and declares the package; nvim and Hyprland parts live in their own files but stay inert without `shoin`.
+
+## Tasks
+
+- T1 [S1] install shoin, link into ~/.local/bin, smoke on a HatNotes note (frontmatter, wikilinks, images) — commit: n/a (machine state)
+- T2 [S2] nvim keymaps — commit: pending
+- T3 [S3] fish `md` + `notes` — commit: pending
+- T4 [S4] Hyprland key + floating window rule — commit: pending
+- T5 [S5] modules.toml entry + docs — commit: pending
+
+## Log
+
+- L1 (user, verbatim): "Viste que nosotros tenemos obsidian en nvim y pdeomos leer y demas, encontre este repositorio: https://www.reddit.com/r/omarchy/comments/1y169ce/shoin_zen_tui_markdown_editor_with_live_preview/ que esta bastante bueno para poder leer codigo markdown y encima con nvim, habra forma de poder usarlo junto con lo nuestro"
+- L2 (user choice, verbatim labels): "Desde nvim: abrir la nota actual, Lector de markdown en la terminal, Atajo de escritorio para HatNotes, Módulo opcional en HatDots"
+- L3 (evidence, README): `shoin -p notes.md` prints rendered (`--pager` to page), piped input works, `shoin -R notes.md` read-only (j/k, q quits, i edits); `[[links]]` followed with `gf`, back with `Ctrl-^`; `![[embeds]]`; images need kitty/Ghostty/WezTerm/iTerm2; `.md`/`.txt` only; config `~/.config/shoin/` (TOML, `--init-config`). Frontmatter/callouts not documented in the README.
+- L4 (evidence): existing nvim markdown stack: obsidian.nvim (vault ~/HatNotes), render-markdown.nvim, markdown-preview.nvim, snacks.nvim, toggleterm. fish PATH has ~/.local/bin, not ~/.cargo/bin.

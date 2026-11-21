@@ -65,6 +65,22 @@ Omarchy instala: Hyprland, Waybar, Walker, Mako, Ghostty, tmux, Alacritty, Kitty
 
 No hace falta instalarlas a mano: cada módulo de `modules.toml` declara sus paquetes y `hatdots` los instala con `pacman` (o `apt`/`dnf`/`zypper`/`brew`/`winget`/`scoop`). Antes de instalar consulta `pacman -T`, así que un paquete ya provisto por otro (por ejemplo `neovim-git` en lugar de `neovim`) se saltea en vez de reemplazarse. Instalar un paquete faltante pide tu contraseña de `sudo`.
 
+### Shoin (opcional): leer y escribir notas sin distracciones
+
+[Shoin](https://github.com/nol00p/Shoin) es un lector/editor de Markdown para la terminal: una columna centrada, atajos de Vim, `[[links]]` que se siguen con `gf`, `![[embeds]]` e imágenes en Ghostty. Complementa a nvim + obsidian.nvim sobre `~/HatNotes`, no los reemplaza.
+
+```bash
+hatdots --only shoin      # instala Shoin con cargo en ~/.local/bin si falta (sin sudo)
+```
+
+| Dónde | Qué hace |
+|---|---|
+| nvim, buffers markdown | `<leader>mr` lee la nota en Shoin (solo lectura), `<leader>mw` la escribe en modo zen; al cerrar, nvim recarga el archivo |
+| fish | `md ARCHIVO` (o `comando \| md`) muestra Markdown renderizado; `notes` busca en HatNotes con fzf y vista previa: Enter lee, `ctrl-w` escribe en Shoin, `ctrl-e` abre en nvim |
+| Omarchy | `Super+Alt+N` abre Shoin sobre HatNotes en una ventana flotante |
+
+Todo queda inactivo si `shoin` no está instalado: sin atajos y sin errores. `HATNOTES` cambia la bóveda que usa `notes`.
+
 ### Multiplexor (opcional, recomendado)
 
 HatDots prefiere **Herdr** sobre Tmux cuando el binario `herdr` está en PATH, con Tmux como fallback automático. El wrapper `common/bin/ghostty-multiplexer-new` decide en cada arranque. Fish shell (`common/fish/config.fish`) y Zsh (`common/zsh/.zshrc`) aplican el mismo guard. En Omarchy el módulo `herdr` lo instala solo desde el repo propio de Omarchy (`omarchy`), y se saltea si `herdr` ya está en el PATH. En macOS lo instala con `brew`. En otras distros enlaza la config pero no instala el binario:

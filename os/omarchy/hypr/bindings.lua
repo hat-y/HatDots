@@ -59,3 +59,18 @@ if voice_agent_file then
     "Voice agent: send", voice_agent .. " stop")
 end
 -- END voice-agent
+
+-- BEGIN shoin (optional: SUPER + ALT + N opens HatNotes in Shoin, floating)
+-- Only bound when shoin is installed (HatDots module "shoin").
+local shoin = os.getenv("HOME") .. "/.local/bin/shoin"
+local shoin_file = io.open(shoin, "r")
+if shoin_file then
+  shoin_file:close()
+  o.rebind("SUPER + ALT + N", "Notes (Shoin)",
+    o.launch("ghostty --class=org.hatdots.shoin --working-directory=" .. os.getenv("HOME") .. "/HatNotes -e " .. shoin))
+  -- Centered floating column for that window.
+  hl.window_rule({ match = { class = "org.hatdots.shoin" }, float = true })
+  hl.window_rule({ match = { class = "org.hatdots.shoin" }, size = "monitor_w*0.6 monitor_h*0.85" })
+  hl.window_rule({ match = { class = "org.hatdots.shoin" }, center = true })
+end
+-- END shoin
