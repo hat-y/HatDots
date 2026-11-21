@@ -14,10 +14,10 @@ Everything is optional: an opt-in HatDots module, and every hook checks that `sh
 ## Tasks
 
 - T1 [S1] install shoin, link into ~/.local/bin, smoke on a HatNotes note (frontmatter, wikilinks, images) — commit: n/a (machine state)
-- T2 [S2] nvim keymaps — commit: pending
-- T3 [S3] fish `md` + `notes` — commit: pending
-- T4 [S4] Hyprland key + floating window rule — commit: pending
-- T5 [S5] modules.toml entry + docs — commit: pending
+- T2 [S2] nvim keymaps — commit: 1607609
+- T3 [S3] fish `md` + `notes` — commit: 1607609
+- T4 [S4] Hyprland key + floating window rule — commit: 1607609
+- T5 [S5] modules.toml entry + docs — commit: 1607609
 
 ## Log
 
@@ -25,3 +25,4 @@ Everything is optional: an opt-in HatDots module, and every hook checks that `sh
 - L2 (user choice, verbatim labels): "Desde nvim: abrir la nota actual, Lector de markdown en la terminal, Atajo de escritorio para HatNotes, Módulo opcional en HatDots"
 - L3 (evidence, README): `shoin -p notes.md` prints rendered (`--pager` to page), piped input works, `shoin -R notes.md` read-only (j/k, q quits, i edits); `[[links]]` followed with `gf`, back with `Ctrl-^`; `![[embeds]]`; images need kitty/Ghostty/WezTerm/iTerm2; `.md`/`.txt` only; config `~/.config/shoin/` (TOML, `--init-config`). Frontmatter/callouts not documented in the README.
 - L4 (evidence): existing nvim markdown stack: obsidian.nvim (vault ~/HatNotes), render-markdown.nvim, markdown-preview.nvim, snacks.nvim, toggleterm. fish PATH has ~/.local/bin, not ~/.cargo/bin.
+- L5 (evidence): shoin 0.2.5 built with cargo (1m26s), linked into ~/.local/bin. `shoin -p` on HatNotes/2-Know/CNN.md hides the YAML frontmatter. It only styles output on a tty (checked: CLICOLOR_FORCE/FORCE_COLOR have no effect), so `shoin-preview` runs it under `script` sized to the fzf pane, with SHELL=/bin/sh (the user's shell printed a mise warning). nvim headless: `<leader>mr`/`<leader>mw` mapped in markdown, `<leader>mr` opens a floating terminal running shoin, `<Esc>` is buffer-local; without shoin no maps and no errors. Hyprland: Super+Alt+N bound only with shoin (checked by removing the link), window floating 922x734 centered on DP-1 (a "60% 85%" size placed it at y=-672; fixed with monitor_w/monitor_h expressions). `hatdots --only shoin --dry-run` plans the 3 links, pacman fzf/fd/util-linux and the cargo post_install. Not checked: interactive `notes` picker, following [[links]] and images inside Shoin.
