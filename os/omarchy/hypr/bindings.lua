@@ -43,3 +43,19 @@ o.bind("SUPER + ALT + R", "Meet recording (toggle)", "meet-rec toggle")
 
 -- Translator popup (floating Alacritty).
 hl.bind("SUPER + Z", hl.dsp.exec_cmd("omarchy-translator"), { description = "Translator" })
+
+-- BEGIN voice-agent (optional: hold SUPER + Z to talk to Cursor, hear the answer)
+-- Hold to record, release to send; press again while it talks to interrupt.
+-- Only bound when voice-agent is installed (code: ~/projects/voxmind,
+-- desktop-agent/voice-agent linked to ~/.local/bin/voice-agent). Without it,
+-- SUPER + Z keeps its default behaviour. Alt + Space stays Omarchy dictation.
+local voice_agent = os.getenv("HOME") .. "/.local/bin/voice-agent"
+local voice_agent_file = io.open(voice_agent, "r")
+if voice_agent_file then
+  voice_agent_file:close()
+  hl.unbind("SUPER + Z")
+  o.bind_hold("SUPER + Z",
+    "Voice agent: listen", voice_agent .. " start",
+    "Voice agent: send", voice_agent .. " stop")
+end
+-- END voice-agent
