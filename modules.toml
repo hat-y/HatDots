@@ -558,3 +558,26 @@ os = ["linux"]
 [modules.packages]
 aur = ["shoin"]
 pacman = ["fzf", "ripgrep", "util-linux"]
+
+# ─── Optional: Books to Kindle (Omarchy shell plugin) ───────────────────
+
+[[modules]]
+id = "kindle"
+name = "Books to Kindle"
+description = "Omarchy bar plugin sorydi3.kindle-send: send ebooks in ~/Books to the Kindle by email (Gmail app password in the keyring)"
+default = false
+os = ["linux"]
+desktop = ["omarchy"]
+
+  [[modules.post_install]]
+  # Idempotent: adds and enables the plugin only when it isn't there yet.
+  # Plugins run unsandboxed inside omarchy-shell; this one was reviewed at
+  # commit 613279a (network: only smtp.gmail.com; password via secret-tool).
+  # Configure it from the bar icon, Ctrl+, (Kindle address, Gmail, app password).
+  # Remove it ONLY with `omarchy plugin remove sorydi3.kindle-send`: its
+  # `install.sh --purge` deletes ~/.config/kindle-send (also hat-y/kindle-send's
+  # config.toml) and every keyring entry with service kindle-send.
+  command = "[ -d ~/.config/omarchy/plugins/sorydi3.kindle-send ] || omarchy plugin add https://github.com/sorydi3/kindle-send --enable --yes"
+
+[modules.packages]
+pacman = ["python", "libsecret"]

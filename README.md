@@ -84,6 +84,18 @@ Dentro de Shoin, `gf` sigue un `[[link]]` (y crea la nota si no existe) y `Ctrl-
 
 Todo queda inactivo si `shoin` no está instalado: sin atajos y sin errores. `HATNOTES` cambia la bóveda que usa `notes`.
 
+### Books to Kindle (opcional, Omarchy)
+
+Plugin de la barra [`sorydi3/kindle-send`](https://github.com/sorydi3/kindle-send): elegís libros de `~/Books` y los manda a tu Kindle por email.
+
+```bash
+hatdots --only kindle     # instala y activa el plugin
+```
+
+Configuralo desde el ícono del libro en la barra, `Ctrl+,`: dirección del Kindle, Gmail que envía (aprobado en Amazon) y una contraseña de aplicación de Gmail, que queda en el llavero. `Ctrl+T` manda un libro de prueba.
+
+⚠️ Sacalo solo con `omarchy plugin remove sorydi3.kindle-send`. Su `install.sh --purge` borra `~/.config/kindle-send` (también el `config.toml` de [hat-y/kindle-send](https://github.com/hat-y/kindle-send), el CLI `kindle`) y todas las entradas del llavero con servicio `kindle-send`.
+
 ### Multiplexor (opcional, recomendado)
 
 HatDots prefiere **Herdr** sobre Tmux cuando el binario `herdr` está en PATH, con Tmux como fallback automático. El wrapper `common/bin/ghostty-multiplexer-new` decide en cada arranque. Fish shell (`common/fish/config.fish`) y Zsh (`common/zsh/.zshrc`) aplican el mismo guard. En Omarchy el módulo `herdr` lo instala solo desde el repo propio de Omarchy (`omarchy`), y se saltea si `herdr` ya está en el PATH. En macOS lo instala con `brew`. En otras distros enlaza la config pero no instala el binario:
