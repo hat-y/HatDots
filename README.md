@@ -105,6 +105,10 @@ hatdots --only mail,slack
 - **`mail`** instala [Omamail](https://github.com/huacnlee/omamail): Gmail (inicio de sesión con Google), IMAP y JMAP en una ventana nativa con el tema de Omarchy, no leídos en la barra y los links `mailto:`. `Super+Shift+E` lo abre y `Super+Shift+Alt+E` escribe uno nuevo; adentro, `j`/`k`, `r` responde, `c` escribe, `/` busca, `?` muestra todo. No uses su botón "Set as default": reescribe `~/.config/hypr/bindings.lua` con `mv` y rompería el symlink de HatDots (los atajos ya vienen de acá).
 - **`slack`** instala [slick](https://github.com/leonavas/slick), Slack en la terminal, y su [widget de la barra](https://github.com/leonavas/omarchy-slack): contadores de no leídos, vista previa al pasar el mouse y clic para mostrarlo u ocultarlo. La primera vez, `slick` abre la página de inicio de sesión de Slack. Antes de usarlo con un Slack de trabajo, fijate que tu empresa permita clientes no oficiales.
 
+### Omapdf (opcional): PDF y EPUB con teclas de Vim
+
+[Omapdf](https://github.com/qwlp/omapdf) es un lector de PDF y EPUB para Wayland que sigue el tema de Omarchy. `hatdots --only pdf` lo instala en `~/.local` y lo deja como visor predeterminado de PDF y EPUB, así que los abren Nautilus, nvim, el `gx` de Shoin y los links. Adentro: `j`/`k`, `gg`/`G`, `/` busca, `t` índice, `O` recientes, `F8` modo oscuro, `:` comandos. Todavía es joven (0.0.x).
+
 ### Multiplexor (opcional, recomendado)
 
 HatDots prefiere **Herdr** sobre Tmux cuando el binario `herdr` está en PATH, con Tmux como fallback automático. El wrapper `common/bin/ghostty-multiplexer-new` decide en cada arranque. Fish shell (`common/fish/config.fish`) y Zsh (`common/zsh/.zshrc`) aplican el mismo guard. En Omarchy el módulo `herdr` lo instala solo desde el repo propio de Omarchy (`omarchy`), y se saltea si `herdr` ya está en el PATH. En macOS lo instala con `brew`. En otras distros enlaza la config pero no instala el binario:

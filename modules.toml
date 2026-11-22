@@ -619,3 +619,20 @@ desktop = ["omarchy"]
 
 [modules.packages]
 pacman = ["curl"]
+
+# ─── Optional: Omapdf (PDF and EPUB reader) ─────────────────────────────
+
+[[modules]]
+id = "pdf"
+name = "Omapdf"
+description = "Omapdf (qwlp/omapdf): Wayland PDF/EPUB reader with Vim keys that follows the Omarchy theme; default for PDF and EPUB"
+default = false
+os = ["linux"]
+
+  [[modules.post_install]]
+  # Latest GitHub release, checked against its .sha256, installed into
+  # ~/.local by the project's own install.py; no sudo. Idempotent.
+  command = "os/linux/scripts/install-omapdf.sh"
+
+[modules.packages]
+pacman = ["curl", "git", "python", "xdg-utils", "desktop-file-utils", "vulkan-icd-loader"]
