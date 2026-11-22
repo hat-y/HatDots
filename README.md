@@ -96,6 +96,15 @@ Configuralo desde el ícono del libro en la barra, `Ctrl+,`: dirección del Kind
 
 ⚠️ Sacalo solo con `omarchy plugin remove sorydi3.kindle-send`. Su `install.sh --purge` borra `~/.config/kindle-send` (también el `config.toml` de [hat-y/kindle-send](https://github.com/hat-y/kindle-send), el CLI `kindle`) y todas las entradas del llavero con servicio `kindle-send`.
 
+### Mail y Slack sin salir del teclado (opcional, Omarchy)
+
+```bash
+hatdots --only mail,slack
+```
+
+- **`mail`** instala [Omamail](https://github.com/huacnlee/omamail): Gmail (inicio de sesión con Google), IMAP y JMAP en una ventana nativa con el tema de Omarchy, no leídos en la barra y los links `mailto:`. `Super+Shift+E` lo abre y `Super+Shift+Alt+E` escribe uno nuevo; adentro, `j`/`k`, `r` responde, `c` escribe, `/` busca, `?` muestra todo. No uses su botón "Set as default": reescribe `~/.config/hypr/bindings.lua` con `mv` y rompería el symlink de HatDots (los atajos ya vienen de acá).
+- **`slack`** instala [slick](https://github.com/leonavas/slick), Slack en la terminal, y su [widget de la barra](https://github.com/leonavas/omarchy-slack): contadores de no leídos, vista previa al pasar el mouse y clic para mostrarlo u ocultarlo. La primera vez, `slick` abre la página de inicio de sesión de Slack. Antes de usarlo con un Slack de trabajo, fijate que tu empresa permita clientes no oficiales.
+
 ### Multiplexor (opcional, recomendado)
 
 HatDots prefiere **Herdr** sobre Tmux cuando el binario `herdr` está en PATH, con Tmux como fallback automático. El wrapper `common/bin/ghostty-multiplexer-new` decide en cada arranque. Fish shell (`common/fish/config.fish`) y Zsh (`common/zsh/.zshrc`) aplican el mismo guard. En Omarchy el módulo `herdr` lo instala solo desde el repo propio de Omarchy (`omarchy`), y se saltea si `herdr` ya está en el PATH. En macOS lo instala con `brew`. En otras distros enlaza la config pero no instala el binario:

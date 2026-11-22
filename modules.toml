@@ -581,3 +581,41 @@ desktop = ["omarchy"]
 
 [modules.packages]
 pacman = ["python", "libsecret"]
+
+# ─── Optional: Omamail (mail client in the Omarchy shell) ──────────────
+
+[[modules]]
+id = "mail"
+name = "Omamail"
+description = "Omarchy plugin huacnlee/omamail: Gmail (OAuth), IMAP and JMAP mail in a native window, unread count in the bar, mailto: handler; Super+Shift+E opens it"
+default = false
+os = ["linux"]
+desktop = ["omarchy"]
+
+  [[modules.post_install]]
+  # Idempotent. The plugin downloads its backend from the project's GitHub
+  # releases and checks its SHA-256. Super+Shift+E / Super+Shift+Alt+E come from
+  # os/omarchy/hypr/bindings.lua: do NOT use Omamail's "Set as default" button,
+  # its script rewrites bindings.lua with mv and would replace the HatDots symlink.
+  command = "[ -d ~/.config/omarchy/plugins/omamail ] || omarchy plugin add https://github.com/huacnlee/omamail.git --enable --yes; sh ~/.config/omarchy/plugins/omamail/scripts/install-backend.sh >/dev/null && xdg-mime default omamail.desktop x-scheme-handler/mailto"
+
+[modules.packages]
+pacman = ["python", "curl", "xdg-utils"]
+
+# ─── Optional: Slack in the terminal (slick + bar widget) ───────────────
+
+[[modules]]
+id = "slack"
+name = "Slack (slick)"
+description = "slick, a Slack client for the terminal (leonavas/slick), and its Omarchy bar widget (leonavas/omarchy-slack): unread badges, hover preview, click to show or hide"
+default = false
+os = ["linux"]
+desktop = ["omarchy"]
+
+  [[modules.post_install]]
+  # slick's installer takes the latest GitHub release, checks its SHA-256 and
+  # installs into ~/.local/bin (no sudo). First run opens Slack's sign-in page.
+  command = "command -v slick >/dev/null 2>&1 || curl -fsSL https://slick.leonavas.com/install.sh | sh; [ -d ~/.config/omarchy/plugins/leonavas.slack ] || omarchy plugin add https://github.com/leonavas/omarchy-slack --enable --yes"
+
+[modules.packages]
+pacman = ["curl"]

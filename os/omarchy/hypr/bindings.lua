@@ -81,3 +81,15 @@ if shoin_file then
   hl.window_rule({ match = { class = "org.hatdots.shoin" }, center = true })
 end
 -- END shoin
+
+-- BEGIN omamail (optional: SUPER + SHIFT + E opens Omamail, + ALT writes a new email)
+-- The same bindings Omamail's "default mail client" setting writes, kept here
+-- instead: its script rewrites bindings.lua with mv, which would replace this
+-- symlinked file. Only bound when the plugin is installed (module "mail").
+local omamail_dir = io.open(os.getenv("HOME") .. "/.config/omarchy/plugins/omamail/manifest.json", "r")
+if omamail_dir then
+  omamail_dir:close()
+  o.rebind("SUPER + SHIFT + E", "Email", "omarchy-shell shell summon omamail '{}'")
+  o.rebind("SUPER + SHIFT + ALT + E", "New email", "omarchy-shell shell summon omamail '{\"compose\":true}'")
+end
+-- END omamail
