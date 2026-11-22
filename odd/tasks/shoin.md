@@ -12,7 +12,8 @@ Everything is optional: an opt-in HatDots module, and every hook checks that `sh
 - **S5 — Optional HatDots module.** A `shoin` module in `modules.toml` (`default = false`, linux) links the fish functions and declares the package; nvim and Hyprland parts live in their own files but stay inert without `shoin`.
 
 - **S6 — Telescope → Shoin.** In any Telescope picker (including obsidian.nvim's ObsidianSearch and ObsidianQuickSwitch), an extra key opens the selected note in Shoin instead of nvim (read; a second key to write). Only when `shoin` is installed.
-- **S7 — Super+Alt+N opens a finder.** The desktop key opens the `notes` finder in the floating window; the chosen note opens in Shoin there, and closing Shoin returns to the finder (Esc in the finder closes the window).
+- **S7 — Desktop keys.** Super+Alt+N opens Shoin's start screen on `~/HatNotes` (the user liked it: write a new note with `i` + `:w name.md`, browse with Space f e). Super+Alt+Shift+N opens the `notes` finder loop in the same floating window (closing Shoin returns to it, Esc closes the window).
+- **S9 — Links reach the whole vault.** Shoin resolves `[[links]]` from its start folder (`transclude.root = "."`), so from nvim a HatNotes note opens with the vault root as working directory. PDFs, images and URLs open with `gx` (desktop app); `gf` only follows and creates notes by design.
 - **S8 — Content search in `notes`.** A grep mode (ripgrep, like live_grep) searches inside the notes, toggled with a key and available as `notes -g`, with a preview of the matching lines.
 
 ## Tasks
@@ -25,6 +26,7 @@ Everything is optional: an opt-in HatDots module, and every hook checks that `sh
 - T6 [S6] telescope action — commit: 569210b
 - T7 [S7] Super+Alt+N runs the finder loop — commit: 569210b
 - T8 [S8] notes grep mode — commit: 569210b
+- T9 [S7 rev, S9] start screen on Super+Alt+N, finder on Super+Alt+Shift+N, vault cwd from nvim — commit: f59cd1a
 
 ## Log
 
@@ -36,3 +38,5 @@ Everything is optional: an opt-in HatDots module, and every hook checks that `sh
 - L6 (user, verbatim): "Ok me gusta, no podriamos agregar que pueda usar la confiugracion que yo tengo en nvim? Como telescope sobre mi hatnotes para poder buscar? Porque creo que tambien ahi busca por grep y demas"
 - L7 (user choice, verbatim labels): "Telescope → Shoin (desde nvim), Super+Alt+N abre el buscador, Búsqueda por contenido en `notes`". Evidence: Shoin has a file finder panel but no content search and no line-number argument (`shoin [OPTIONS] [FILE]`); obsidian.nvim uses Telescope as its picker.
 - L8 (evidence, T6-T8): plugins/telescope.lua uses `config = function() telescope.setup({...})`, so mappings via opts would be ignored; the keys are added on FileType TelescopePrompt. Headless nvim: find_files on ~/HatNotes with "2-Know/CNN.md", `<M-r>` buffer-local "Read in Shoin" opened a float running `shoin -R /home/hat/HatNotes/2-Know/CNN.md`; ObsidianQuickSwitch prompt also has `<M-r>`. ObsidianSearch not exercised separately. tmux-driven run of `notes --loop` (fish --no-config): name search "CNN" previews the rendered note; ctrl-g + "convolucional" previews ripgrep context; Enter ran `shoin -R .../CNN.md`; `q` returned to the finder with mode and query kept; Esc exited 0. The user's config.fish shows an interactive mise trust prompt, hence `--no-config` for the window. Super+Alt+N command launched through Hyprland: floating 922x734 centered, process tree fish + fzf, no mise.
+- L9 (user, verbatim): "Con el tema de Shoin, me gustaria que igual cuando apreto el super alt n aparezca asi el inicio que tenia que me parecia lindo, por otra parte estaria bueno poder crear notras desde ahi e incluso poder usar el gf para poder ir a los archivos y si este archivo es pdf abrirlo, eso estaria bueno, no?"
+- L10 (evidence): start screen (tmux capture) offers "Space f e browse files", "i start writing", ":w notes.md save it under a name". Shoin docs/notes.md: "`gx` hands the target to the desktop instead: a URL to the browser, an `![[photo.png]]` or a `[paper](x.pdf)` to whatever opens those"; "Only notes are created by `gf`. A dead `[chart](out/chart.pdf)` or `[[report.pdf]]` is reported". `--print-config`: transclude.root = ".". Checks: both keys bound (72 "Notes (Shoin)", 73 "Find notes (Shoin)"), configerrors empty; Super+Alt+N window floating 922x734 running bare `shoin` with cwd /home/hat/HatNotes; headless nvim with cwd /tmp: `<leader>mr` started shoin with cwd /home/hat/HatNotes.
