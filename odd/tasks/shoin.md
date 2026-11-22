@@ -11,6 +11,10 @@ Everything is optional: an opt-in HatDots module, and every hook checks that `sh
 - **S4 — Desktop shortcut for HatNotes.** A Hyprland key opens Shoin on `~/HatNotes` in a floating Ghostty window. Bound only when `shoin` is installed (same pattern as voice-agent).
 - **S5 — Optional HatDots module.** A `shoin` module in `modules.toml` (`default = false`, linux) links the fish functions and declares the package; nvim and Hyprland parts live in their own files but stay inert without `shoin`.
 
+- **S6 — Telescope → Shoin.** In any Telescope picker (including obsidian.nvim's ObsidianSearch and ObsidianQuickSwitch), an extra key opens the selected note in Shoin instead of nvim (read; a second key to write). Only when `shoin` is installed.
+- **S7 — Super+Alt+N opens a finder.** The desktop key opens the `notes` finder in the floating window; the chosen note opens in Shoin there, and closing Shoin returns to the finder (Esc in the finder closes the window).
+- **S8 — Content search in `notes`.** A grep mode (ripgrep, like live_grep) searches inside the notes, toggled with a key and available as `notes -g`, with a preview of the matching lines.
+
 ## Tasks
 
 - T1 [S1] install shoin, link into ~/.local/bin, smoke on a HatNotes note (frontmatter, wikilinks, images) — commit: n/a (machine state)
@@ -18,6 +22,9 @@ Everything is optional: an opt-in HatDots module, and every hook checks that `sh
 - T3 [S3] fish `md` + `notes` — commit: 1607609
 - T4 [S4] Hyprland key + floating window rule — commit: 1607609
 - T5 [S5] modules.toml entry + docs — commit: 1607609
+- T6 [S6] telescope action — commit: pending
+- T7 [S7] Super+Alt+N runs the finder loop — commit: pending
+- T8 [S8] notes grep mode — commit: pending
 
 ## Log
 
@@ -26,3 +33,5 @@ Everything is optional: an opt-in HatDots module, and every hook checks that `sh
 - L3 (evidence, README): `shoin -p notes.md` prints rendered (`--pager` to page), piped input works, `shoin -R notes.md` read-only (j/k, q quits, i edits); `[[links]]` followed with `gf`, back with `Ctrl-^`; `![[embeds]]`; images need kitty/Ghostty/WezTerm/iTerm2; `.md`/`.txt` only; config `~/.config/shoin/` (TOML, `--init-config`). Frontmatter/callouts not documented in the README.
 - L4 (evidence): existing nvim markdown stack: obsidian.nvim (vault ~/HatNotes), render-markdown.nvim, markdown-preview.nvim, snacks.nvim, toggleterm. fish PATH has ~/.local/bin, not ~/.cargo/bin.
 - L5 (evidence): shoin 0.2.5 built with cargo (1m26s), linked into ~/.local/bin. `shoin -p` on HatNotes/2-Know/CNN.md hides the YAML frontmatter. It only styles output on a tty (checked: CLICOLOR_FORCE/FORCE_COLOR have no effect), so `shoin-preview` runs it under `script` sized to the fzf pane, with SHELL=/bin/sh (the user's shell printed a mise warning). nvim headless: `<leader>mr`/`<leader>mw` mapped in markdown, `<leader>mr` opens a floating terminal running shoin, `<Esc>` is buffer-local; without shoin no maps and no errors. Hyprland: Super+Alt+N bound only with shoin (checked by removing the link), window floating 922x734 centered on DP-1 (a "60% 85%" size placed it at y=-672; fixed with monitor_w/monitor_h expressions). `hatdots --only shoin --dry-run` plans the 3 links, pacman fzf/fd/util-linux and the cargo post_install. Not checked: interactive `notes` picker, following [[links]] and images inside Shoin.
+- L6 (user, verbatim): "Ok me gusta, no podriamos agregar que pueda usar la confiugracion que yo tengo en nvim? Como telescope sobre mi hatnotes para poder buscar? Porque creo que tambien ahi busca por grep y demas"
+- L7 (user choice, verbatim labels): "Telescope → Shoin (desde nvim), Super+Alt+N abre el buscador, Búsqueda por contenido en `notes`". Evidence: Shoin has a file finder panel but no content search and no line-number argument (`shoin [OPTIONS] [FILE]`); obsidian.nvim uses Telescope as its picker.

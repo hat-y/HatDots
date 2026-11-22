@@ -532,7 +532,7 @@ default = false
 [[modules]]
 id = "shoin"
 name = "Shoin"
-description = "Shoin Markdown reader/writer for HatNotes: fish `md` and `notes`, nvim <leader>mr/<leader>mw, Super+Alt+N (all inert without shoin)"
+description = "Shoin Markdown reader/writer for HatNotes: fish `md` and `notes` (names or content), nvim <leader>mr/<leader>mw and Telescope Alt+R/Alt+W, Super+Alt+N finder (all inert without shoin)"
 default = false
 os = ["linux"]
 
@@ -557,4 +557,4 @@ os = ["linux"]
 
 [modules.packages]
 aur = ["shoin"]
-pacman = ["fzf", "fd", "util-linux"]
+pacman = ["fzf", "ripgrep", "util-linux"]
