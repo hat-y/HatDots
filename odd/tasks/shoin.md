@@ -22,9 +22,9 @@ Everything is optional: an opt-in HatDots module, and every hook checks that `sh
 - T3 [S3] fish `md` + `notes` — commit: 1607609
 - T4 [S4] Hyprland key + floating window rule — commit: 1607609
 - T5 [S5] modules.toml entry + docs — commit: 1607609
-- T6 [S6] telescope action — commit: pending
-- T7 [S7] Super+Alt+N runs the finder loop — commit: pending
-- T8 [S8] notes grep mode — commit: pending
+- T6 [S6] telescope action — commit: 569210b
+- T7 [S7] Super+Alt+N runs the finder loop — commit: 569210b
+- T8 [S8] notes grep mode — commit: 569210b
 
 ## Log
 
@@ -35,3 +35,4 @@ Everything is optional: an opt-in HatDots module, and every hook checks that `sh
 - L5 (evidence): shoin 0.2.5 built with cargo (1m26s), linked into ~/.local/bin. `shoin -p` on HatNotes/2-Know/CNN.md hides the YAML frontmatter. It only styles output on a tty (checked: CLICOLOR_FORCE/FORCE_COLOR have no effect), so `shoin-preview` runs it under `script` sized to the fzf pane, with SHELL=/bin/sh (the user's shell printed a mise warning). nvim headless: `<leader>mr`/`<leader>mw` mapped in markdown, `<leader>mr` opens a floating terminal running shoin, `<Esc>` is buffer-local; without shoin no maps and no errors. Hyprland: Super+Alt+N bound only with shoin (checked by removing the link), window floating 922x734 centered on DP-1 (a "60% 85%" size placed it at y=-672; fixed with monitor_w/monitor_h expressions). `hatdots --only shoin --dry-run` plans the 3 links, pacman fzf/fd/util-linux and the cargo post_install. Not checked: interactive `notes` picker, following [[links]] and images inside Shoin.
 - L6 (user, verbatim): "Ok me gusta, no podriamos agregar que pueda usar la confiugracion que yo tengo en nvim? Como telescope sobre mi hatnotes para poder buscar? Porque creo que tambien ahi busca por grep y demas"
 - L7 (user choice, verbatim labels): "Telescope → Shoin (desde nvim), Super+Alt+N abre el buscador, Búsqueda por contenido en `notes`". Evidence: Shoin has a file finder panel but no content search and no line-number argument (`shoin [OPTIONS] [FILE]`); obsidian.nvim uses Telescope as its picker.
+- L8 (evidence, T6-T8): plugins/telescope.lua uses `config = function() telescope.setup({...})`, so mappings via opts would be ignored; the keys are added on FileType TelescopePrompt. Headless nvim: find_files on ~/HatNotes with "2-Know/CNN.md", `<M-r>` buffer-local "Read in Shoin" opened a float running `shoin -R /home/hat/HatNotes/2-Know/CNN.md`; ObsidianQuickSwitch prompt also has `<M-r>`. ObsidianSearch not exercised separately. tmux-driven run of `notes --loop` (fish --no-config): name search "CNN" previews the rendered note; ctrl-g + "convolucional" previews ripgrep context; Enter ran `shoin -R .../CNN.md`; `q` returned to the finder with mode and query kept; Esc exited 0. The user's config.fish shows an interactive mise trust prompt, hence `--no-config` for the window. Super+Alt+N command launched through Hyprland: floating 922x734 centered, process tree fish + fzf, no mise.
