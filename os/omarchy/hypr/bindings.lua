@@ -60,18 +60,21 @@ if voice_agent_file then
 end
 -- END voice-agent
 
--- BEGIN shoin (optional: SUPER + ALT + N opens the HatNotes finder, floating)
--- The `notes` finder (names, or inside the notes with ctrl-g) opens the chosen
--- note in Shoin and comes back when it closes; Esc closes the window.
--- fish runs without config.fish (no prompt, no mise trust question), loading
--- only the functions. Only bound when shoin is installed (module "shoin").
+-- BEGIN shoin (optional: Shoin on HatNotes, floating)
+--   SUPER + ALT + N          Shoin's start screen in ~/HatNotes: i writes a new
+--                            note (:w name.md saves it), Space f e browses files
+--   SUPER + ALT + SHIFT + N  the `notes` finder (names, ctrl-g inside the notes);
+--                            closing a note comes back to it, Esc closes the window
+-- The finder runs fish without config.fish (no prompt, no mise trust question),
+-- loading only the functions. Only bound when shoin is installed (module "shoin").
 local home = os.getenv("HOME")
 local shoin_file = io.open(home .. "/.local/bin/shoin", "r")
 if shoin_file then
   shoin_file:close()
-  o.rebind("SUPER + ALT + N", "Notes (Shoin)",
-    o.launch("ghostty --class=org.hatdots.shoin --working-directory=" .. home .. "/HatNotes"
-      .. " -e fish --no-config -c 'set -p fish_function_path " .. home .. "/.config/fish/functions; notes --loop'"))
+  local shoin_window = "ghostty --class=org.hatdots.shoin --working-directory=" .. home .. "/HatNotes -e "
+  o.rebind("SUPER + ALT + N", "Notes (Shoin)", o.launch(shoin_window .. home .. "/.local/bin/shoin"))
+  o.rebind("SUPER + ALT + SHIFT + N", "Find notes (Shoin)", o.launch(shoin_window
+    .. "fish --no-config -c 'set -p fish_function_path " .. home .. "/.config/fish/functions; notes --loop'"))
   -- Centered floating column for that window.
   hl.window_rule({ match = { class = "org.hatdots.shoin" }, float = true })
   hl.window_rule({ match = { class = "org.hatdots.shoin" }, size = "monitor_w*0.6 monitor_h*0.85" })

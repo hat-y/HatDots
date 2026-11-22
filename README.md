@@ -78,7 +78,9 @@ hatdots --only shoin      # instala Shoin con cargo en ~/.local/bin si falta (si
 | nvim, buffers markdown | `<leader>mr` lee la nota en Shoin (solo lectura), `<leader>mw` la escribe en modo zen; al cerrar, nvim recarga el archivo |
 | nvim, Telescope | En cualquier buscador (find_files, live_grep, ObsidianSearch, ObsidianQuickSwitch…) `Alt+R` abre lo elegido en Shoin para leer y `Alt+W` para escribir |
 | fish | `md ARCHIVO` (o `comando \| md`) muestra Markdown renderizado. `notes` busca en HatNotes por nombre con vista previa; `Ctrl-G` (o `notes -g`) busca dentro de las notas con ripgrep. Enter lee en Shoin, `ctrl-w` escribe, `ctrl-e` abre en nvim en la línea encontrada |
-| Omarchy | `Super+Alt+N` abre ese buscador en una ventana flotante; al cerrar la nota vuelve al buscador y `Esc` cierra la ventana |
+| Omarchy | `Super+Alt+N` abre la pantalla de inicio de Shoin en HatNotes (`i` escribe una nota nueva, `:w nombre.md` la guarda, `Space f e` explora). `Super+Alt+Shift+N` abre el buscador de `notes`; al cerrar la nota vuelve a él y `Esc` cierra la ventana |
+
+Dentro de Shoin, `gf` sigue un `[[link]]` (y crea la nota si no existe) y `Ctrl-^` vuelve; `gx` abre lo que no es una nota, como un PDF, una imagen o una URL, con la app del escritorio.
 
 Todo queda inactivo si `shoin` no está instalado: sin atajos y sin errores. `HATNOTES` cambia la bóveda que usa `notes`.
 

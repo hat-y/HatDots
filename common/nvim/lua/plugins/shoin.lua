@@ -24,8 +24,15 @@ local function open_in_shoin(file, read_only)
 		return
 	end
 
+	-- Shoin resolves [[links]] from where it starts (transclude.root = "."),
+	-- so a HatNotes note opens from the vault root: links reach every folder.
+	local vault = vim.fs.normalize(vim.env.HATNOTES or "~/HatNotes")
+	file = vim.fs.normalize(vim.fn.fnamemodify(file, ":p"))
+	local cwd = vim.startswith(file, vault .. "/") and vault or vim.fs.dirname(file)
+
 	local cmd = read_only and { "shoin", "-R", file } or { "shoin", file }
 	local term = Snacks.terminal.open(cmd, {
+		cwd = cwd,
 		auto_close = true,
 		interactive = true,
 		win = { style = "float", width = 0.9, height = 0.9, border = "rounded", title = " Shoin " },
