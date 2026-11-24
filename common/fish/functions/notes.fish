@@ -1,13 +1,14 @@
 function notes --description 'Find a HatNotes note by name or content and open it in Shoin'
-    # notes [-g|--grep] [-l|--loop] [QUERY]
+    # notes [-g|--grep] [-l|--loop] [-n|--new] [QUERY]
     #   enter: read in Shoin   ctrl-w: write in Shoin   ctrl-e: edit in nvim (at the match)
     #   ctrl-n: new note (log, concepto, materia, clase, TP...) from the HatNotes
     #           templates, same as nvim's <leader>on*/om*/ol*, written in Shoin
     #   ctrl-g: switch between searching names and searching inside the notes (ripgrep)
+    #   --new: skip the finder: create a note from the menu, write it in Shoin, exit
     #   --loop: come back to the finder after closing the note; Esc leaves
-    argparse g/grep l/loop h/help -- $argv; or return 2
+    argparse g/grep l/loop n/new h/help -- $argv; or return 2
     if set -q _flag_help
-        echo "usage: notes [-g|--grep] [-l|--loop] [QUERY]"
+        echo "usage: notes [-g|--grep] [-l|--loop] [-n|--new] [QUERY]"
         return 0
     end
 
@@ -22,6 +23,11 @@ function notes --description 'Find a HatNotes note by name or content and open i
     if not test -d $vault
         echo "notes: vault not found: $vault (set HATNOTES)" >&2
         return 1
+    end
+
+    if set -q _flag_new
+        __notes_new $vault; and shoin $__notes_created
+        return 0
     end
 
     set -l mode files

@@ -65,6 +65,9 @@ end
 --                            note (:w name.md saves it), Space f e browses files
 --   SUPER + ALT + SHIFT + N  the `notes` finder (names, ctrl-g inside the notes);
 --                            closing a note comes back to it, Esc closes the window
+--   SUPER + ALT + CTRL + N   the new-note menu (`notes --new`, same as ctrl-n in
+--                            `notes`); the note opens in Shoin, closing it or Esc
+--                            closes the window
 -- The finder runs fish without config.fish (no prompt, no mise trust question),
 -- loading only the functions. Only bound when shoin is installed (module "shoin").
 local home = os.getenv("HOME")
@@ -75,6 +78,8 @@ if shoin_file then
   o.rebind("SUPER + ALT + N", "Notes (Shoin)", o.launch(shoin_window .. home .. "/.local/bin/shoin"))
   o.rebind("SUPER + ALT + SHIFT + N", "Find notes (Shoin)", o.launch(shoin_window
     .. "fish --no-config -c 'set -p fish_function_path " .. home .. "/.config/fish/functions; notes --loop'"))
+  o.rebind("SUPER + ALT + CTRL + N", "New note (Shoin)", o.launch(shoin_window
+    .. "fish --no-config -c 'set -p fish_function_path " .. home .. "/.config/fish/functions; notes --new'"))
   -- Centered floating column for that window.
   hl.window_rule({ match = { class = "org.hatdots.shoin" }, float = true })
   hl.window_rule({ match = { class = "org.hatdots.shoin" }, size = "monitor_w*0.6 monitor_h*0.85" })
