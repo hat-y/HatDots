@@ -27,7 +27,7 @@ Everything is optional: an opt-in HatDots module, and every hook checks that `sh
 - T6 [S6] telescope action — commit: 569210b
 - T7 [S7] Super+Alt+N runs the finder loop — commit: 569210b
 - T8 [S8] notes grep mode — commit: 569210b
-- T10 [S10] creation functions + headless CLI, `notes` ctrl-n menu — commit: pending
+- T10 [S10] creation functions + headless CLI, `notes` ctrl-n menu — commit: b1a6cdb
 - T9 [S7 rev, S9] start screen on Super+Alt+N, finder on Super+Alt+Shift+N, vault cwd from nvim — commit: f59cd1a
 
 ## Log
