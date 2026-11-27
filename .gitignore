@@ -85,3 +85,7 @@ HatArch/themes/*/vesktop/*
 
 # Backups
 *.bak
+
+# Salesforce logins belong in the private hatdots-sf repo, never here.
+orgs.age
+sf-orgs.age

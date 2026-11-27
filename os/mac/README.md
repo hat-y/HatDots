@@ -74,12 +74,16 @@ os/mac/
 ├── bin/
 │   ├── ghostty-tmux-new      # nueva sesión en ghostty (Ctrl+Space N)
 │   ├── hat-sf-install         # instala el Apex LSP jar de Salesforce
+│   ├── hat-sf-export          # exporta el login de las orgs a ~/sf-orgs.age (cifrado)
+│   ├── hat-sf-import          # importa ese archivo con los mismos alias
 │   └── hat-theme              # palette desde wallpaper (peachy + osascript)
 └── herdr/
     ├── install.sh             # LaunchAgent install/restart/uninstall
     ├── com.user.herdr.plist.template
     └── README.md              # qué es, instalación, atajos, troubleshooting
 ```
+
+Las orgs de Salesforce no se guardan en este repo. `hat-sf` (en `common/bin/`) las cifra en el repo privado `hatdots-sf`. En la Mac: `hat-sf init` y después `hat-sf sync`. El detalle está en el README principal.
 
 Neovim vive en `common/nvim/` desde Phase 3 (antes `HatMac/nvim/`); ver
 `odd/tasks/hatdots-unify.md` Phase 3 para el detalle de cada decisión de

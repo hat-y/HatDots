@@ -186,7 +186,7 @@ brew = ["ghostty"]
 [[modules]]
 id = "salesforce"
 name = "Salesforce tooling"
-description = "apex-jdtls.jar installer used by common/nvim's sf.nvim setup"
+description = "apex-jdtls.jar installer for sf.nvim, plus hat-sf to sync org logins through a private age-encrypted repo"
 default = true
 os = ["linux", "mac"]
 
@@ -194,8 +194,23 @@ os = ["linux", "mac"]
   src = "common/bin/hat-sf-install"
   dst = "~/.local/bin/hat-sf-install"
 
+  [[modules.links]]
+  src = "common/bin/hat-sf"
+  dst = "~/.local/bin/hat-sf"
+
+  [[modules.links]]
+  src = "common/bin/hat-sf-export"
+  dst = "~/.local/bin/hat-sf-export"
+
+  [[modules.links]]
+  src = "common/bin/hat-sf-import"
+  dst = "~/.local/bin/hat-sf-import"
+
+# `sf` itself is not in the Arch repos (AUR / npm), so on Linux only the
+# helpers' dependencies are packaged.
 [modules.packages]
-brew = ["sf"]
+pacman = ["age", "jq"]
+brew = ["sf", "age", "jq"]
 
 [[modules]]
 id = "newsboat"

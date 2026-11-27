@@ -1,0 +1,125 @@
+#!/usr/bin/env bash
+# hat-sf-import — Importa las orgs de Salesforce que exportó hat-sf-export,
+# con los mismos alias y la misma org por defecto, sin navegador ni códigos
+# de MFA.
+#
+# Descifra el archivo en memoria (`age -d`, pide la contraseña), valida todas
+# las líneas antes de tocar nada y loguea cada alias con
+# `sf org login sfdx-url --sfdx-url-stdin -`, así la auth URL nunca queda en
+# disco ni en los argumentos del proceso.
+#
+# Uso:
+#   hat-sf-import                  # lee ~/sf-orgs.age
+#   hat-sf-import ruta/orgs.age
+#
+# Requiere: sf, age.
+
+set -euo pipefail
+
+usage() {
+	cat <<'EOF'
+Uso: hat-sf-import [archivo]
+  Importa las orgs de un archivo de hat-sf-export (por defecto ~/sf-orgs.age)
+  con los mismos alias y la misma org por defecto. No borra el archivo:
+  borralo vos cuando termines.
+EOF
+}
+
+ok()   { printf '\033[1;32m✓\033[0m %s\n' "$*"; }
+err()  { printf '\033[1;31m✗\033[0m %s\n' "$*" >&2; }
+
+case "${1:-}" in
+-h|--help) usage; exit 0 ;;
+-*) err "Opción desconocida: $1"; usage >&2; exit 2 ;;
+esac
+
+file="${1:-$HOME/sf-orgs.age}"
+
+if [ ! -f "$file" ]; then
+	err "$file no existe. Generalo en la otra máquina con hat-sf-export."
+	exit 1
+fi
+
+for cmd in sf age; do
+	command -v "$cmd" >/dev/null 2>&1 || { err "Falta '$cmd' en el PATH."; exit 1; }
+done
+
+if ! data="$(age -d "$file")"; then
+	err "No se pudo descifrar $file (¿contraseña equivocada?). No se logueó nada."
+	exit 1
+fi
+
+alias_re='^[A-Za-z0-9._@+-]+$'
+url_re='^force://[^[:space:]]+$'
+aliases=()
+urls=()
+default=""
+bad=0
+n=0
+while IFS= read -r line || [ -n "$line" ]; do
+	n=$((n + 1))
+	# Sin here-strings: bash 3.2 (macOS) los respalda con un archivo temporal,
+	# y esto es texto descifrado. Partimos la línea con set -- (sin globbing).
+	set -f
+	# shellcheck disable=SC2086
+	set -- $line
+	set +f
+	kind="${1-}" a="${2-}" b="${3-}" extra="${4-}"
+	case "$kind" in
+	""|"#"*) continue ;;
+	default)
+		if [[ "$a" =~ $alias_re ]] && [ -z "${b:-}" ]; then default="$a"; continue; fi ;;
+	org)
+		if [[ "$a" =~ $alias_re ]] && [[ "${b:-}" =~ $url_re ]] && [ -z "${extra:-}" ]; then
+			aliases+=("$a"); urls+=("$b"); continue
+		fi ;;
+	esac
+	err "línea $n inválida (alias o auth URL con formato inesperado)."
+	bad=$((bad + 1))
+done < <(printf '%s\n' "$data")
+unset data line b extra
+
+if [ "$bad" -gt 0 ]; then
+	err "El archivo tiene $bad líneas inválidas; no se logueó nada."
+	exit 1
+fi
+if [ "${#aliases[@]}" -eq 0 ]; then
+	err "El archivo no tiene orgs."
+	exit 1
+fi
+
+imported=0
+failed=()
+for i in "${!aliases[@]}"; do
+	alias="${aliases[$i]}"
+	if printf '%s\n' "${urls[$i]}" |
+		sf org login sfdx-url --sfdx-url-stdin - --alias "$alias" >/dev/null 2>&1; then
+		ok "$alias"
+		imported=$((imported + 1))
+	else
+		failed+=("$alias")
+		err "$alias: falló el login (token vencido o revocado). Hacé: sf org login web --alias $alias"
+	fi
+done
+unset urls
+
+if [ -n "$default" ]; then
+	if [[ " ${failed[*]-} " == *" $default "* ]]; then
+		err "No se fijó la org por defecto: el login de $default falló."
+	elif [[ " ${aliases[*]} " == *" $default "* ]]; then
+		if sf config set target-org "$default" --global >/dev/null 2>&1; then
+			ok "Org por defecto: $default"
+		else
+			err "No se pudo fijar la org por defecto; hacé: sf config set target-org $default --global"
+			failed+=("default:$default")
+		fi
+	else
+		err "La org por defecto ($default) no está entre las importadas; fijala con sf config set target-org <alias> --global."
+	fi
+fi
+
+summary="$imported orgs importadas"
+[ "${#failed[@]}" -gt 0 ] && summary="$summary, ${#failed[@]} con error (${failed[*]})"
+ok "$summary. Verificá con: sf org list"
+echo "Cuando termines, borrá el archivo: rm $file"
+[ "${#failed[@]}" -eq 0 ] || exit 1

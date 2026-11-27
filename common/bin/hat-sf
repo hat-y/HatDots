@@ -1,0 +1,721 @@
+#!/usr/bin/env bash
+# hat-sf — Guarda las orgs de Salesforce en un repo privado y las sincroniza
+# entre máquinas.
+#
+# HatDots es público, así que acá no se versiona ningún login. El archivo
+# cifrado (orgs.age) vive en un repo aparte. Cada máquina tiene su clave SSH
+# en ~/.config/hatdots/sf-identity (modo 600, sin passphrase). age cifra para
+# todas las claves públicas de recipients/. Quien no tenga una de esas claves
+# privadas no entra a las orgs.
+#
+# Guardar mezcla: una máquina que no tiene todas las orgs no borra las que
+# están solo en el archivo. Hay que sacarlas con `hat-sf remove`.
+#
+# Uso:
+#   hat-sf init
+#   hat-sf save
+#   hat-sf status
+#   hat-sf sync
+#   hat-sf add <alias>
+#   hat-sf remove <alias>
+#   hat-sf rekey
+#
+# Requiere: sf, jq, age, git, ssh-keygen.
+
+set -euo pipefail
+umask 077
+
+SF_REPO="${HATDOTS_SF_HOME:-$HOME/.config/hatdots/sf-orgs}"
+SF_KEY="${HATDOTS_SF_IDENTITY:-$HOME/.config/hatdots/sf-identity}"
+SF_REMOTE="${HATDOTS_SF_REMOTE:-https://github.com/hat-y/hatdots-sf.git}"
+
+alias_re='^[A-Za-z0-9._@+-]+$'
+url_re='^force://[^[:space:]]+$'
+
+usage() {
+	cat <<'EOF'
+Uso: hat-sf <comando>
+
+  init              clona el repo privado y registra la clave de esta máquina
+  status            compara las orgs guardadas con las de esta máquina
+  save              guarda las orgs locales; no borra las que solo están en otra
+  sync              trae el repo e importa solo las orgs que faltan acá
+  add <alias>       loguea una org (si falta) y la guarda
+  remove <alias>    la saca del archivo cifrado; no la desloguea
+  rekey             vuelve a cifrar para todas las claves de recipients/
+
+Los logins van a un repo privado, cifrados con age. La clave privada de esta
+máquina queda en ~/.config/hatdots/sf-identity y no se commitea.
+EOF
+}
+
+ok()   { printf '\033[1;32m✓\033[0m %s\n' "$*"; }
+warn() { printf '\033[1;33m!\033[0m %s\n' "$*" >&2; }
+err()  { printf '\033[1;31m✗\033[0m %s\n' "$*" >&2; }
+
+need() {
+	local c
+	for c in "$@"; do
+		command -v "$c" >/dev/null 2>&1 || { err "Falta '$c' en el PATH."; return 1; }
+	done
+}
+
+machine_name() {
+	local name
+	name="$(hostname -s 2>/dev/null || hostname)"
+	if ! [[ "$name" =~ ^[A-Za-z0-9._-]+$ ]]; then
+		err "El hostname '$name' no sirve como nombre de clave."
+		return 1
+	fi
+	printf '%s\n' "$name"
+}
+
+reject_key_in_repo() {
+	case "$SF_KEY" in
+	"$SF_REPO"|"$SF_REPO"/*)
+		err "La clave privada no puede vivir dentro del repo ($SF_KEY)."
+		return 1
+		;;
+	esac
+}
+
+require_repo() {
+	reject_key_in_repo || return 1
+	if [ ! -d "$SF_REPO/.git" ]; then
+		err "No está el repo en $SF_REPO. Corré hat-sf init."
+		return 1
+	fi
+}
+
+require_key() {
+	if [ ! -f "$SF_KEY" ]; then
+		err "No está la clave $SF_KEY. Corré hat-sf init."
+		return 1
+	fi
+	chmod 600 "$SF_KEY" || { err "No pude dejar $SF_KEY en modo 600."; return 1; }
+}
+
+key_blob() {
+	ssh-keygen -y -f "$1" 2>/dev/null | awk '{print $1,$2}'
+}
+
+file_blob() {
+	awk 'NF { print $1,$2; exit }' "$1"
+}
+
+# Prints recipient pubkey paths, one per line, sorted.
+recipient_files() {
+	local f
+	[ -d "$SF_REPO/recipients" ] || return 0
+	for f in "$SF_REPO"/recipients/*.pub; do
+		[ -f "$f" ] || continue
+		printf '%s\n' "$f"
+	done | sort
+}
+
+require_self_recipient() {
+	local mine f found=0
+	mine="$(key_blob "$SF_KEY")"
+	if [ -z "$mine" ]; then
+		err "No pude leer la clave $SF_KEY."
+		return 1
+	fi
+	while IFS= read -r f; do
+		[ -n "$f" ] || continue
+		if [ "$(file_blob "$f")" = "$mine" ]; then
+			found=1
+		fi
+	done < <(recipient_files)
+	if [ "$found" -ne 1 ]; then
+		err "La clave de esta máquina no está en recipients/. Corré hat-sf init."
+		return 1
+	fi
+}
+
+repo_git() {
+	GIT_TERMINAL_PROMPT=0 git -C "$SF_REPO" "$@"
+}
+
+commit_and_push() {
+	local msg="$1"
+	shift
+	repo_git add -- "$@"
+	if repo_git diff --cached --quiet; then
+		return 0
+	fi
+	repo_git commit -m "$msg"
+	if ! repo_git push -u origin HEAD; then
+		err "Quedó guardado en $SF_REPO pero no se pudo subir. La otra máquina no lo ve hasta que pushees."
+		return 1
+	fi
+}
+
+# bundle_text is parsed into b_alias, b_url and b_default.
+# Returns non-zero on a malformed bundle. Does not print line contents:
+# a bad line can be an auth URL.
+parse_bundle() {
+	local line n=0 bad=0 kind name url extra
+	b_alias=()
+	b_url=()
+	b_default=""
+	while IFS= read -r line || [ -n "$line" ]; do
+		n=$((n + 1))
+		set -f
+		# shellcheck disable=SC2086
+		set -- $line
+		set +f
+		kind="${1-}"
+		name="${2-}"
+		url="${3-}"
+		extra="${4-}"
+		case "$kind" in
+		""|"#"*) continue ;;
+		default)
+			if [[ "$name" =~ $alias_re ]] && [ -z "$url" ]; then
+				if [ -n "$b_default" ]; then
+					err "Línea $n: hay más de una org por defecto."
+					bad=$((bad + 1))
+					continue
+				fi
+				b_default="$name"
+				continue
+			fi
+			;;
+		org)
+			if [[ "$name" =~ $alias_re ]] && [[ "$url" =~ $url_re ]] && [ -z "$extra" ]; then
+				if bundle_has "$name"; then
+					err "Línea $n: alias repetido."
+					bad=$((bad + 1))
+					continue
+				fi
+				b_alias+=("$name")
+				b_url+=("$url")
+				continue
+			fi
+			;;
+		esac
+		err "Línea $n inválida."
+		bad=$((bad + 1))
+	done < <(printf '%s\n' "$bundle_text")
+	unset line url extra
+	if [ "$bad" -gt 0 ]; then
+		err "El archivo tiene $bad líneas inválidas; no cambié nada."
+		return 1
+	fi
+	if [ -n "$b_default" ] && ! bundle_has "$b_default"; then
+		err "La org por defecto ($b_default) no está en el archivo."
+		return 1
+	fi
+}
+
+bundle_has() {
+	local i=0 n="${#b_alias[@]}"
+	while [ "$i" -lt "$n" ]; do
+		[ "${b_alias[$i]}" = "$1" ] && return 0
+		i=$((i + 1))
+	done
+	return 1
+}
+
+name_in() {
+	# $1 needle, remaining args are the haystack. Empty haystack is fine.
+	local needle="$1" x
+	shift
+	for x in "$@"; do
+		[ "$x" = "$needle" ] && return 0
+	done
+	return 1
+}
+
+emit_bundle() {
+	local i=0 n="${#b_alias[@]}"
+	printf '%s\n' "# hat-sf-orgs v1"
+	if [ -n "${b_default:-}" ]; then
+		printf 'default %s\n' "$b_default"
+	fi
+	while [ "$i" -lt "$n" ]; do
+		printf 'org %s %s\n' "${b_alias[$i]}" "${b_url[$i]}"
+		i=$((i + 1))
+	done
+}
+
+load_bundle() {
+	bundle_missing=0
+	bundle_text=""
+	b_alias=()
+	b_url=()
+	b_default=""
+	if [ ! -f "$SF_REPO/orgs.age" ]; then
+		bundle_missing=1
+		return 0
+	fi
+	if ! bundle_text="$(age -d -i "$SF_KEY" "$SF_REPO/orgs.age")"; then
+		err "No pude descifrar $SF_REPO/orgs.age con esta máquina. Si recién agregaste la clave, corré hat-sf rekey en una máquina que ya descifra."
+		bundle_text=""
+		return 1
+	fi
+	if ! parse_bundle; then
+		bundle_text=""
+		return 1
+	fi
+	bundle_text=""
+}
+
+load_local_names() {
+	local json names a
+	local_alias=()
+	json="$(sf alias list --json)" || { err "sf alias list falló."; return 1; }
+	names="$(printf '%s\n' "$json" | jq -r '.result[]?.alias // empty')" || return 1
+	unset json
+	while IFS= read -r a || [ -n "$a" ]; do
+		[ -n "$a" ] || continue
+		if ! [[ "$a" =~ $alias_re ]]; then
+			warn "'$a': alias con caracteres no soportados; no entra en el archivo."
+			continue
+		fi
+		local_alias+=("$a")
+	done < <(printf '%s\n' "$names")
+	unset names a
+}
+
+auth_url_for() {
+	local json got
+	json="$(sf org auth show-sfdx-auth-url -o "$1" --json 2>/dev/null || true)"
+	got="$(printf '%s\n' "$json" | jq -r '.result.sfdxAuthUrl // empty' 2>/dev/null || true)"
+	unset json
+	if [[ "$got" =~ $url_re ]]; then
+		printf '%s\n' "$got"
+		return 0
+	fi
+	return 1
+}
+
+local_default_org() {
+	local json d
+	json="$(sf config get target-org --json 2>/dev/null || true)"
+	d="$(printf '%s\n' "$json" | jq -r '.result[0].value // empty' 2>/dev/null || true)"
+	unset json
+	if [[ "$d" =~ $alias_re ]]; then
+		printf '%s\n' "$d"
+	fi
+}
+
+# Fills local_alias (valid names) and local_url (parallel; empty if no auth URL).
+load_local_auths() {
+	local i=0 n got
+	load_local_names || return 1
+	local_url=()
+	local_skipped=0
+	n="${#local_alias[@]}"
+	while [ "$i" -lt "$n" ]; do
+		if got="$(auth_url_for "${local_alias[$i]}")"; then
+			local_url+=("$got")
+		else
+			local_url+=("")
+			local_skipped=$((local_skipped + 1))
+			warn "${local_alias[$i]}: sin auth URL (¿login vencido o hecho con JWT?)."
+		fi
+		i=$((i + 1))
+	done
+	unset got
+}
+
+merge_local() {
+	local i=0 n="${#local_alias[@]}" j found
+	while [ "$i" -lt "$n" ]; do
+		[ -n "${local_url[$i]}" ] || { i=$((i + 1)); continue; }
+		found=""
+		j=0
+		while [ "$j" -lt "${#b_alias[@]}" ]; do
+			if [ "${b_alias[$j]}" = "${local_alias[$i]}" ]; then
+				b_url[j]="${local_url[i]}"
+				found=1
+				break
+			fi
+			j=$((j + 1))
+		done
+		if [ -z "$found" ]; then
+			b_alias+=("${local_alias[$i]}")
+			b_url+=("${local_url[$i]}")
+		fi
+		i=$((i + 1))
+	done
+}
+
+apply_local_default() {
+	local prev d
+	d="$(local_default_org || true)"
+	prev="${b_default:-}"
+	if [ -n "$d" ]; then
+		b_default="$d"
+	fi
+	if [ -n "${b_default:-}" ] && ! bundle_has "$b_default"; then
+		warn "La org por defecto ($b_default) no está entre las guardadas."
+		b_default="$prev"
+		if [ -n "${b_default:-}" ] && ! bundle_has "$b_default"; then
+			b_default=""
+		fi
+	fi
+}
+
+write_encrypted() {
+	local tmp f
+	args=()
+	tmp="$(mktemp "${TMPDIR:-/tmp}/hat-sf.XXXXXX")"
+	chmod 600 "$tmp"
+	while IFS= read -r f; do
+		[ -n "$f" ] || continue
+		args+=(-R "$f")
+	done < <(recipient_files)
+	if [ "${#args[@]}" -eq 0 ]; then
+		rm -f "$tmp"
+		err "No hay claves en $SF_REPO/recipients. Corré hat-sf init."
+		return 1
+	fi
+	if ! emit_bundle | age "${args[@]}" -o "$tmp"; then
+		rm -f "$tmp"
+		err "age no pudo cifrar. No cambié orgs.age."
+		return 1
+	fi
+	chmod 600 "$tmp"
+	mv -f "$tmp" "$SF_REPO/orgs.age"
+}
+
+prepare_locked() {
+	need sf jq age ssh-keygen || return 1
+	require_repo || return 1
+	require_key || return 1
+	require_self_recipient || return 1
+}
+
+canonical() {
+	# Command substitution strips trailing newlines; both sides go through it.
+	emit_bundle
+}
+
+cmd_init() {
+	local machine dest wrote=0 blob
+	need git ssh-keygen || exit 1
+	reject_key_in_repo || exit 1
+	machine="$(machine_name)" || exit 1
+
+	if [ ! -f "$SF_KEY" ]; then
+		mkdir -p "$(dirname "$SF_KEY")"
+		ssh-keygen -q -t ed25519 -f "$SF_KEY" -N "" -C "hatdots-sf@$machine" >/dev/null
+		chmod 600 "$SF_KEY"
+		ok "Clave nueva: $SF_KEY"
+	else
+		chmod 600 "$SF_KEY"
+		ok "Clave: $SF_KEY"
+	fi
+
+	if [ -e "$SF_REPO" ] && [ ! -d "$SF_REPO/.git" ]; then
+		err "$SF_REPO existe y no es un repo git."
+		exit 1
+	fi
+	if [ ! -d "$SF_REPO/.git" ]; then
+		mkdir -p "$(dirname "$SF_REPO")"
+		GIT_TERMINAL_PROMPT=0 git clone "$SF_REMOTE" "$SF_REPO"
+	fi
+	if ! repo_git rev-parse --verify HEAD >/dev/null 2>&1; then
+		repo_git checkout -B main
+	fi
+
+	mkdir -p "$SF_REPO/recipients"
+	if [ ! -f "$SF_REPO/README.md" ]; then
+		cat >"$SF_REPO/README.md" <<'EOF'
+# hatdots-sf
+
+Logins de orgs de Salesforce cifrados con age.
+Cada archivo en recipients/ es la clave pública SSH de una máquina.
+La clave privada queda en esa máquina, en ~/.config/hatdots/sf-identity, y no se commitea.
+
+Este repo tiene que seguir siendo privado. Igual, sin una de esas claves privadas, orgs.age no se descifra.
+
+Agregar una máquina:
+1. En la máquina nueva: hat-sf init
+2. En una máquina que ya descifra: hat-sf rekey
+3. En la máquina nueva: hat-sf sync
+EOF
+		wrote=1
+	fi
+
+	dest="$SF_REPO/recipients/$machine.pub"
+	blob="$(key_blob "$SF_KEY")"
+	if [ -z "$blob" ]; then
+		err "No pude leer la clave $SF_KEY."
+		exit 1
+	fi
+	if [ -f "$dest" ]; then
+		if [ "$(file_blob "$dest")" != "$blob" ]; then
+			err "$dest es de otra clave. No la pisé."
+			exit 1
+		fi
+	else
+		if [ -f "$SF_KEY.pub" ]; then
+			cp "$SF_KEY.pub" "$dest"
+		else
+			ssh-keygen -y -f "$SF_KEY" >"$dest"
+		fi
+		chmod 644 "$dest" 2>/dev/null || chmod 600 "$dest"
+		wrote=1
+		ok "Registré la clave de $machine"
+	fi
+
+	if [ "$wrote" -eq 1 ]; then
+		commit_and_push "Registra la clave de esta máquina" README.md "recipients/$machine.pub"
+		ok "Listo. Para guardar las orgs de esta máquina: hat-sf save"
+	else
+		ok "Esta máquina ya estaba registrada."
+	fi
+}
+
+cmd_status() {
+	local i present
+	i=0
+	present=0
+	missing=()
+	unsaved=()
+	prepare_locked || exit 1
+	load_bundle || exit 1
+	load_local_names || exit 1
+
+	if [ "$bundle_missing" -eq 1 ]; then
+		warn "No hay orgs guardadas."
+	fi
+
+	while [ "$i" -lt "${#b_alias[@]}" ]; do
+		if [ "${#local_alias[@]}" -gt 0 ] && name_in "${b_alias[$i]}" "${local_alias[@]}"; then
+			present=$((present + 1))
+		else
+			missing+=("${b_alias[$i]}")
+		fi
+		i=$((i + 1))
+	done
+
+	if [ "${#local_alias[@]}" -gt 0 ]; then
+		for i in "${local_alias[@]}"; do
+			bundle_has "$i" || unsaved+=("$i")
+		done
+	fi
+
+	ok "$present de ${#b_alias[@]} guardadas están en esta máquina"
+	if [ "${#missing[@]}" -gt 0 ]; then
+		warn "Faltan acá: ${missing[*]}"
+	fi
+	if [ "${#unsaved[@]}" -gt 0 ]; then
+		warn "Sin guardar: ${unsaved[*]}"
+	fi
+	if [ -n "${b_default:-}" ]; then
+		if [ "${#missing[@]}" -gt 0 ] && name_in "$b_default" "${missing[@]}"; then
+			warn "Org por defecto: $b_default (falta en esta máquina)"
+		else
+			ok "Org por defecto: $b_default"
+		fi
+	fi
+	if [ "${#missing[@]}" -eq 0 ] && [ "${#unsaved[@]}" -eq 0 ] && [ "$bundle_missing" -eq 0 ]; then
+		exit 0
+	fi
+	exit 1
+}
+
+cmd_save() {
+	local old new
+	need git || exit 1
+	prepare_locked || exit 1
+	load_bundle || exit 1
+	old="$(canonical)"
+	load_local_auths || exit 1
+	merge_local
+	apply_local_default
+	if [ "${#b_alias[@]}" -eq 0 ]; then
+		err "No hay orgs para guardar."
+		exit 1
+	fi
+	new="$(canonical)"
+	if [ "$old" = "$new" ]; then
+		ok "Sin cambios."
+	else
+		write_encrypted || exit 1
+		commit_and_push "Actualiza los logins cifrados" orgs.age || exit 1
+		ok "${#b_alias[@]} orgs guardadas."
+	fi
+	[ "${local_skipped:-0}" -eq 0 ]
+}
+
+cmd_sync() {
+	local i imported url
+	i=0
+	imported=0
+	failed=()
+	have=()
+	need git || exit 1
+	prepare_locked || exit 1
+	if ! repo_git pull --ff-only; then
+		err "No pude actualizar $SF_REPO. No importé nada."
+		exit 1
+	fi
+	load_bundle || exit 1
+	if [ "$bundle_missing" -eq 1 ] || [ "${#b_alias[@]}" -eq 0 ]; then
+		err "No hay orgs guardadas."
+		exit 1
+	fi
+	load_local_names || exit 1
+	if [ "${#local_alias[@]}" -gt 0 ]; then
+		have=("${local_alias[@]}")
+	fi
+
+	while [ "$i" -lt "${#b_alias[@]}" ]; do
+		if [ "${#have[@]}" -gt 0 ] && name_in "${b_alias[$i]}" "${have[@]}"; then
+			i=$((i + 1))
+			continue
+		fi
+		url="${b_url[$i]}"
+		if printf '%s\n' "$url" | sf org login sfdx-url --sfdx-url-stdin - --alias "${b_alias[$i]}" >/dev/null 2>&1; then
+			ok "${b_alias[$i]}"
+			have+=("${b_alias[$i]}")
+			imported=$((imported + 1))
+		else
+			failed+=("${b_alias[$i]}")
+			err "${b_alias[$i]}: falló el login. Hacé: sf org login web --alias ${b_alias[$i]}"
+		fi
+		i=$((i + 1))
+	done
+	unset url
+
+	if [ -n "${b_default:-}" ]; then
+		if [ "${#failed[@]}" -gt 0 ] && name_in "$b_default" "${failed[@]}"; then
+			err "No se fijó la org por defecto: el login de $b_default falló."
+			failed+=("default:$b_default")
+		elif [ "${#have[@]}" -gt 0 ] && name_in "$b_default" "${have[@]}"; then
+			if [ "$(local_default_org || true)" != "$b_default" ]; then
+				if sf config set target-org "$b_default" --global >/dev/null 2>&1; then
+					ok "Org por defecto: $b_default"
+				else
+					err "No se pudo fijar la org por defecto."
+					failed+=("default:$b_default")
+				fi
+			fi
+		fi
+	fi
+
+	if [ "$imported" -eq 0 ] && [ "${#failed[@]}" -eq 0 ]; then
+		ok "Nada para importar."
+	else
+		ok "$imported orgs importadas."
+	fi
+	[ "${#failed[@]}" -eq 0 ]
+}
+
+cmd_add() {
+	local name
+	[ $# -eq 1 ] || { err "Uso: hat-sf add <alias>"; exit 2; }
+	name="$1"
+	[[ "$name" =~ $alias_re ]] || { err "Alias inválido: $name"; exit 2; }
+	prepare_locked || exit 1
+	load_local_names || exit 1
+	if [ "${#local_alias[@]}" -eq 0 ] || ! name_in "$name" "${local_alias[@]}"; then
+		ok "Logueando $name"
+		sf org login web --alias "$name" || { err "Falló el login de $name."; exit 1; }
+	fi
+	cmd_save
+}
+
+drop_alias() {
+	local name="$1" i=0
+	na=()
+	nu=()
+	while [ "$i" -lt "${#b_alias[@]}" ]; do
+		if [ "${b_alias[$i]}" != "$name" ]; then
+			na+=("${b_alias[$i]}")
+			nu+=("${b_url[$i]}")
+		fi
+		i=$((i + 1))
+	done
+	b_alias=()
+	b_url=()
+	if [ "${#na[@]}" -gt 0 ]; then
+		b_alias=("${na[@]}")
+		b_url=("${nu[@]}")
+	fi
+	if [ "${b_default:-}" = "$name" ]; then
+		b_default=""
+	fi
+}
+
+cmd_remove() {
+	local name
+	[ $# -eq 1 ] || { err "Uso: hat-sf remove <alias>"; exit 2; }
+	name="$1"
+	[[ "$name" =~ $alias_re ]] || { err "Alias inválido: $name"; exit 2; }
+	need git age ssh-keygen || exit 1
+	require_repo || exit 1
+	require_key || exit 1
+	require_self_recipient || exit 1
+	load_bundle || exit 1
+	if [ "$bundle_missing" -eq 1 ] || ! bundle_has "$name"; then
+		err "$name no está guardada."
+		exit 1
+	fi
+	drop_alias "$name"
+	write_encrypted || exit 1
+	commit_and_push "Saca una org de los logins cifrados" orgs.age || exit 1
+	ok "Saqué $name del archivo. Sigue logueada en esta máquina si lo estaba."
+}
+
+cmd_rekey() {
+	local n=0 f
+	need git age ssh-keygen || exit 1
+	require_repo || exit 1
+	require_key || exit 1
+	require_self_recipient || exit 1
+	load_bundle || exit 1
+	if [ "$bundle_missing" -eq 1 ]; then
+		err "No hay orgs.age para recifrar. Corré hat-sf save primero."
+		exit 1
+	fi
+	write_encrypted || exit 1
+	commit_and_push "Recifra los logins para las claves actuales" orgs.age || exit 1
+	while IFS= read -r f; do
+		[ -n "$f" ] && n=$((n + 1))
+	done < <(recipient_files)
+	ok "Recifrado para $n claves."
+}
+
+main() {
+	local cmd="${1:-}"
+	case "$cmd" in
+	"")
+		usage >&2
+		exit 2
+		;;
+	-h|--help|help)
+		usage
+		;;
+	init|status|save|sync|rekey)
+		shift
+		if [ $# -ne 0 ]; then
+			err "$cmd no toma argumentos."
+			usage >&2
+			exit 2
+		fi
+		"cmd_$cmd"
+		;;
+	add|remove)
+		shift
+		"cmd_$cmd" "$@"
+		;;
+	-*)
+		err "Opción desconocida: $cmd"
+		usage >&2
+		exit 2
+		;;
+	*)
+		err "Comando desconocido: $cmd"
+		usage >&2
+		exit 2
+		;;
+	esac
+}
+
+main "$@"
