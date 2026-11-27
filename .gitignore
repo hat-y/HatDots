@@ -89,3 +89,6 @@ HatArch/themes/*/vesktop/*
 # Salesforce logins belong in the private hatdots-sf repo, never here.
 orgs.age
 sf-orgs.age
+
+# Local code index
+.codegraph/
