@@ -29,6 +29,33 @@ schema = "hatdots/v1"
 # ─── Required on every OS ────────────────────────────────────────────────
 
 [[modules]]
+id = "git"
+name = "Git config"
+# Shared settings and aliases only. ~/.gitconfig keeps what each machine
+# writes itself (gh auth setup-git); ~/.gitconfig.local holds email/signing.
+description = "Shared git config (aliases, pull/push/diff defaults); per-machine extras in ~/.gitconfig.local"
+default = true
+
+  [[modules.links]]
+  src = "common/git/config"
+  dst = "~/.config/git/config"
+
+[[modules]]
+id = "mise"
+name = "mise"
+description = "mise runtime manager and the global tool versions (java, flutter, sf CLI)"
+default = true
+
+  [[modules.links]]
+  src = "common/mise/config.toml"
+  dst = "~/.config/mise/config.toml"
+
+[modules.packages]
+pacman = ["mise"]
+brew = ["mise"]
+winget = ["jdx.mise"]
+
+[[modules]]
 id = "nvim"
 name = "Neovim"
 description = "Neovim editor config (LazyVim-based, OS-conditional)"
@@ -542,12 +569,12 @@ name = "Windows core tools"
 # Starship.Starship is the binary only: it gives a fresh Windows install a
 # prompt without touching the `starship` module's default (its config link
 # stays opt-in; see the comment on that module).
-description = "Tools link-windows.ps1 always installs: git, ripgrep, fd, lazygit, plus the starship binary"
+description = "Tools link-windows.ps1 always installs: git, ripgrep, fd, fzf, lazygit, plus the starship binary"
 default = true
 os = ["windows"]
 
 [modules.packages]
-winget = ["Git.Git", "BurntSushi.ripgrep.MSVC", "sharkdp.fd", "JesseDuffield.lazygit", "Starship.Starship"]
+winget = ["Git.Git", "BurntSushi.ripgrep.MSVC", "sharkdp.fd", "junegunn.fzf", "JesseDuffield.lazygit", "Starship.Starship"]
 
 [[modules]]
 id = "windows-optional-tools"
