@@ -64,6 +64,16 @@ Set-Alias -Name vim -Value nvim
 Set-Alias -Name g   -Value git
 function gs { git status }
 function nv { nvim . }
+# hat-sf: scripts bash, se corren con Git Bash
+function Invoke-HatBash($n, $a) {
+  $b = "$env:ProgramFiles\Git\bin\bash.exe"
+  if (-not (Test-Path $b)) { $b = (Get-Command bash).Source }
+  & $b "$HOME/.local/bin/$n" @a
+}
+function hat-sf         { Invoke-HatBash hat-sf $args }
+function hat-sf-export  { Invoke-HatBash hat-sf-export $args }
+function hat-sf-import  { Invoke-HatBash hat-sf-import $args }
+function hat-sf-install { Invoke-HatBash hat-sf-install $args }
 function reload-profile { . $PROFILE; Write-Host "Profile recargado" -ForegroundColor Green }
 
 

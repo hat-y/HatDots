@@ -188,7 +188,7 @@ id = "salesforce"
 name = "Salesforce tooling"
 description = "apex-jdtls.jar installer for sf.nvim, plus hat-sf to sync org logins through a private age-encrypted repo"
 default = true
-os = ["linux", "mac"]
+os = ["linux", "mac", "windows"]
 
   [[modules.links]]
   src = "common/bin/hat-sf-install"
@@ -207,10 +207,13 @@ os = ["linux", "mac"]
   dst = "~/.local/bin/hat-sf-import"
 
 # `sf` itself is not in the Arch repos (AUR / npm), so on Linux only the
-# helpers' dependencies are packaged.
+# helpers' dependencies are packaged. On Windows the bash helpers run through
+# Git Bash (see the PowerShell profile) and `sf` is installed with
+# `npm install -g @salesforce/cli`, same as Linux.
 [modules.packages]
 pacman = ["age", "jq"]
 brew = ["sf", "age", "jq"]
+winget = ["FiloSottile.age", "jqlang.jq"]
 
 [[modules]]
 id = "newsboat"

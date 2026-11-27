@@ -32,6 +32,8 @@ winget install -e --id ajeetdsouza.zoxide
 
 ---
 
+> **hat-sf:** el perfil de PowerShell define `hat-sf`, `hat-sf-export`, `hat-sf-import` y `hat-sf-install` (corren por Git Bash); `sf` con `npm install -g @salesforce/cli`.
+
 ## Estructura
 
 ```

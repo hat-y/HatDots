@@ -40,7 +40,7 @@ $env:HATNOTES_PATH = "C:\ruta\a\HatNotes" # PowerShell, antes de abrir nvim
 
 ### Orgs de Salesforce entre máquinas
 
-El módulo `salesforce` (Linux y macOS) instala `hat-sf`. HatDots es un repo público, así que los logins no se guardan acá. Van a un repo privado (`hatdots-sf`), cifrado con age para la clave SSH de cada máquina (`~/.config/hatdots/sf-identity`, modo 600). Quien no tenga una de esas claves privadas no entra a las orgs.
+El módulo `salesforce` (Linux, macOS y Windows) instala `hat-sf`. En Windows se usa desde PowerShell y corre por Git Bash. HatDots es un repo público, así que los logins no se guardan acá. Van a un repo privado (`hatdots-sf`), cifrado con age para la clave SSH de cada máquina (`~/.config/hatdots/sf-identity`, modo 600). Quien no tenga una de esas claves privadas no entra a las orgs.
 
 ```bash
 hat-sf init                # una vez por máquina: clona el repo privado y registra su clave
@@ -50,7 +50,7 @@ hat-sf sync                # trae el repo e importa solo las que faltan
 hat-sf add mi-alias        # loguea una org nueva y la guarda
 ```
 
-Para sumar la Mac: `hat-sf init` allá (sube su clave) y, en una máquina que ya descifra, `hat-sf rekey`. Recién ahí `hat-sf sync` en la Mac puede descifrar.
+Para sumar la Mac o la máquina Windows (igual en ambas): `hat-sf init` allá (sube su clave) y, en una máquina que ya descifra, `hat-sf rekey`. Recién ahí `hat-sf sync` puede descifrar.
 
 `hat-sf-export` y `hat-sf-import` siguen sirviendo para pasar un archivo con contraseña a mano (`~/sf-orgs.age`) sin dejarlo guardado. Ese archivo es una credencial: se importa y se borra. Ningún comando imprime las auth URL. Una org con el token vencido, revocado o logueada con JWT no se puede copiar: el comando la nombra y sigue con el resto. Esa se loguea a mano con `sf org login web --alias <alias>`.
 
