@@ -1,0 +1,154 @@
+#!/usr/bin/env bash
+# hat-ssh — Guarda el config de SSH en el mismo repo privado cifrado de hat-sf
+# y lo sincroniza entre máquinas.
+#
+# Usa el repo, la clave y los recipients de hat-sf (corré hat-sf init primero).
+# Solo el archivo config: jamás se tocan las claves privadas de ~/.ssh.
+# HATDOTS_SSH_CONFIG cambia la ruta del config (por defecto ~/.ssh/config).
+#
+# Uso:
+#   hat-ssh save
+#   hat-ssh sync
+#   hat-ssh status
+#
+# Requiere: age, git, ssh-keygen.
+
+set -euo pipefail
+umask 077
+
+SF_REPO="${HATDOTS_SF_HOME:-$HOME/.config/hatdots/sf-orgs}"
+SF_KEY="${HATDOTS_SF_IDENTITY:-$HOME/.config/hatdots/sf-identity}"
+SSH_CFG="${HATDOTS_SSH_CONFIG:-$HOME/.ssh/config}"
+STORED="$SF_REPO/ssh-config.age"
+tmp=""
+
+usage() {
+	cat <<'EOF2'
+Uso: hat-ssh <comando>
+
+  save      cifra el config de ssh al repo privado y lo sube
+  sync      trae el repo y reemplaza el config (deja un .bak- si difería)
+  status    dice si el config local y el guardado difieren
+
+Usa el repo y la clave de hat-sf (hat-sf init primero). Nunca imprime el contenido.
+EOF2
+}
+
+ok()   { printf '\033[1;32m✓\033[0m %s\n' "$*"; }
+err()  { printf '\033[1;31m✗\033[0m %s\n' "$*" >&2; }
+
+need() {
+	local c
+	for c in "$@"; do
+		command -v "$c" >/dev/null 2>&1 || { err "Falta '$c' en el PATH."; return 1; }
+	done
+}
+
+repo_git() {
+	GIT_TERMINAL_PROMPT=0 git -C "$SF_REPO" "$@"
+}
+
+commit_and_push() {
+	local msg="$1"
+	shift
+	repo_git add -- "$@"
+	if repo_git diff --cached --quiet; then
+		return 0
+	fi
+	repo_git commit -q -m "$msg"
+	if ! repo_git push -q -u origin HEAD; then
+		err "Quedó guardado en $SF_REPO pero no se pudo subir. La otra máquina no lo ve hasta que pushees."
+		return 1
+	fi
+}
+
+hash_of() {
+	if command -v sha256sum >/dev/null 2>&1; then sha256sum <"$1"; else shasum -a 256 <"$1"; fi | awk '{print $1}'
+}
+
+prepare() {
+	need age git ssh-keygen || return 1
+	[ -d "$SF_REPO/.git" ] || { err "No está el repo en $SF_REPO. Corré hat-sf init."; return 1; }
+	[ -f "$SF_KEY" ] || { err "No está la clave $SF_KEY. Corré hat-sf init."; return 1; }
+	chmod 600 "$SF_KEY"
+}
+
+# Decrypts the stored config into $1. Never prints it.
+decrypt_to() {
+	if ! age -d -i "$SF_KEY" -o "$1" "$STORED"; then
+		err "No pude descifrar $STORED con esta máquina. Corré hat-sf rekey en una que ya descifre."
+		return 1
+	fi
+}
+
+cmd_save() {
+	local f args=()
+	prepare || exit 1
+	[ -f "$SSH_CFG" ] || { err "No existe $SSH_CFG."; exit 1; }
+	for f in "$SF_REPO"/recipients/*.pub; do
+		if [ -f "$f" ]; then args+=(-R "$f"); fi
+	done
+	[ "${#args[@]}" -gt 0 ] || { err "No hay claves en $SF_REPO/recipients. Corré hat-sf init."; exit 1; }
+	tmp="$(mktemp "${TMPDIR:-/tmp}/hat-ssh.XXXXXX")"
+	trap '[ -z "$tmp" ] || rm -f "$tmp"' EXIT
+	# age output is random, so compare plaintext hashes to skip no-op commits.
+	if [ -f "$STORED" ] && decrypt_to "$tmp" 2>/dev/null && [ "$(hash_of "$tmp")" = "$(hash_of "$SSH_CFG")" ]; then
+		ok "Sin cambios."
+		exit 0
+	fi
+	age "${args[@]}" -o "$tmp" "$SSH_CFG" || { err "age no pudo cifrar. No cambié nada."; exit 1; }
+	mv -f "$tmp" "$STORED"
+	commit_and_push "Actualiza el ssh config cifrado" ssh-config.age || exit 1
+	ok "ssh config guardado."
+}
+
+cmd_sync() {
+	local dir
+	prepare || exit 1
+	repo_git pull -q --ff-only || { err "No pude actualizar $SF_REPO. No cambié nada."; exit 1; }
+	[ -f "$STORED" ] || { err "No hay ssh config guardado. Corré hat-ssh save."; exit 1; }
+	dir="$(dirname "$SSH_CFG")"
+	mkdir -p "$dir"
+	chmod 700 "$dir"
+	tmp="$(mktemp "$dir/.hat-ssh.XXXXXX")"
+	trap '[ -z "$tmp" ] || rm -f "$tmp"' EXIT
+	decrypt_to "$tmp" || exit 1
+	if [ -f "$SSH_CFG" ]; then
+		if [ "$(hash_of "$tmp")" = "$(hash_of "$SSH_CFG")" ]; then
+			ok "Ya estaba al día."
+			exit 0
+		fi
+		cp "$SSH_CFG" "$SSH_CFG.bak-$(date +%Y%m%d-%H%M%S)" # umask 077 => 600
+		ok "Backup del config anterior: $SSH_CFG.bak-*"
+	fi
+	chmod 600 "$tmp"
+	mv -f "$tmp" "$SSH_CFG"
+	ok "ssh config sincronizado."
+}
+
+cmd_status() {
+
+	prepare || exit 1
+	[ -f "$STORED" ] || { err "No hay ssh config guardado."; exit 1; }
+	[ -f "$SSH_CFG" ] || { err "No existe $SSH_CFG; hat-ssh sync lo trae."; exit 1; }
+	tmp="$(mktemp "${TMPDIR:-/tmp}/hat-ssh.XXXXXX")"
+	trap '[ -z "$tmp" ] || rm -f "$tmp"' EXIT
+	decrypt_to "$tmp" || exit 1
+	if [ "$(hash_of "$tmp")" = "$(hash_of "$SSH_CFG")" ]; then
+		ok "Local y guardado: igual."
+	else
+		err "Local y guardado: difiere (hat-ssh save sube el local, hat-ssh sync trae el guardado)."
+		exit 1
+	fi
+}
+
+case "${1:-}" in
+-h|--help|help) usage ;;
+save|sync|status)
+	cmd="$1"
+	[ $# -eq 1 ] || { err "$cmd no toma argumentos."; exit 2; }
+	"cmd_$cmd"
+	;;
+"") usage >&2; exit 2 ;;
+*) err "Comando desconocido: $1"; usage >&2; exit 2 ;;
+esac

@@ -54,6 +54,16 @@ Para sumar la Mac o la máquina Windows (igual en ambas): `hat-sf init` allá (s
 
 `hat-sf-export` y `hat-sf-import` siguen sirviendo para pasar un archivo con contraseña a mano (`~/sf-orgs.age`) sin dejarlo guardado. Ese archivo es una credencial: se importa y se borra. Ningún comando imprime las auth URL. Una org con el token vencido, revocado o logueada con JWT no se puede copiar: el comando la nombra y sigue con el resto. Esa se loguea a mano con `sf org login web --alias <alias>`.
 
+### Config de SSH entre máquinas
+
+El módulo `ssh-sync` instala `hat-ssh`: mismo repo privado, misma clave y mismos recipients que `hat-sf` (corré `hat-sf init` primero). Solo viaja el archivo `config` de SSH, cifrado con age; nunca las claves privadas.
+
+```bash
+hat-ssh save      # cifra y sube el config de esta máquina
+hat-ssh sync      # trae y reemplaza (deja un config.bak-<fecha> si difería)
+hat-ssh status    # dice si local y guardado difieren, sin imprimir nada
+```
+
 ### Reemplazos y backups
 
 `hatdots` respalda cualquier archivo o directorio real que vaya a reemplazar (acción `backup-then-link`, con un nombre de backup libre de colisiones) antes de crear el symlink; un symlink ya apuntando al destino correcto se deja intacto (`link-skip-identical`). La preview (CLI o TUI) siempre lista qué se va a respaldar antes de aplicar nada.

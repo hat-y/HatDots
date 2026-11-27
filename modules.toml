@@ -257,6 +257,22 @@ brew = ["sf", "age", "jq"]
 winget = ["FiloSottile.age", "jqlang.jq"]
 
 [[modules]]
+id = "ssh-sync"
+name = "SSH config sync"
+description = "hat-ssh: syncs the ssh config (never keys) through the private age-encrypted repo of hat-sf"
+default = true
+os = ["linux", "mac", "windows"]
+
+  [[modules.links]]
+  src = "common/bin/hat-ssh"
+  dst = "~/.local/bin/hat-ssh"
+
+[modules.packages]
+pacman = ["age"]
+brew = ["age"]
+winget = ["FiloSottile.age"]
+
+[[modules]]
 id = "newsboat"
 name = "Newsboat"
 description = "RSS reader config"

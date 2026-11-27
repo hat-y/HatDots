@@ -71,6 +71,7 @@ function Invoke-HatBash($n, $a) {
   & $b "$HOME/.local/bin/$n" @a
 }
 function hat-sf         { Invoke-HatBash hat-sf $args }
+function hat-ssh        { Invoke-HatBash hat-ssh $args }
 function hat-sf-export  { Invoke-HatBash hat-sf-export $args }
 function hat-sf-import  { Invoke-HatBash hat-sf-import $args }
 function hat-sf-install { Invoke-HatBash hat-sf-install $args }
