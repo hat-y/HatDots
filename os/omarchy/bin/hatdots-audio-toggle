@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# Speaker vs headset on the PC's ALC897. Both are ports of one ALSA device, so
+# ~/.config/pipewire/pipewire.conf.d/60-pc-speaker-headset.conf adds two virtual
+# outputs, "Parlante" (pc_speaker) and "Auriculares" (pc_headset), that feed it.
+#
+#   hatdots-audio-toggle            toggle (Super + Alt + A)
+#   hatdots-audio-toggle speaker    rear speaker, Brio webcam mic
+#   hatdots-audio-toggle headset    front headphones, front mic
+#   hatdots-audio-toggle --follow   keep the real port in sync with the default
+#                                   output chosen in the audio panel (service)
+set -euo pipefail
+
+SPEAKER_SINK=pc_speaker
+HEADSET_SINK=pc_headset
+
+analog_sink() { pactl list short sinks | awk '$2 ~ /^alsa_output\.pci-.*analog-stereo$/ {print $2; exit}'; }
+analog_mic() { pactl list short sources | awk '$2 ~ /^alsa_input\.pci-.*analog-stereo$/ {print $2; exit}'; }
+webcam_mic() { pactl list short sources | awk '$2 ~ /^alsa_input\.usb-.*Brio/ {print $2; exit}'; }
+sink_exists() { pactl list short sinks | awk -v n="$1" '$2 == n {found = 1} END {exit !found}'; }
+
+osd() { omarchy-osd -m "$1" 2>/dev/null || echo "$1"; }
+
+# Point the hardware (port + matching mic) at speaker or headset. Never changes
+# the default output, so --follow cannot loop.
+apply() {
+  local sink mic cam
+  sink=$(analog_sink) || true
+  [[ -n $sink ]] || { echo "No analog output found" >&2; return 1; }
+  case $1 in
+    speaker)
+      pactl set-sink-port "$sink" analog-output-lineout
+      cam=$(webcam_mic) || true
+      [[ -n $cam ]] && pactl set-default-source "$cam"
+      ;;
+    headset)
+      pactl set-sink-port "$sink" analog-output-headphones
+      mic=$(analog_mic) || true
+      if [[ -n $mic ]]; then
+        pactl set-source-port "$mic" analog-input-front-mic
+        pactl set-default-source "$mic"
+      fi
+      ;;
+  esac
+}
+
+# Make speaker or headset the default output: the virtual one when it exists.
+select_output() {
+  local virtual=$SPEAKER_SINK label=Parlante
+  [[ $1 == headset ]] && virtual=$HEADSET_SINK label=Auriculares
+  if sink_exists "$virtual"; then
+    pactl set-default-sink "$virtual"
+  else
+    pactl set-default-sink "$(analog_sink)"
+  fi
+  apply "$1"
+  osd "$label"
+}
+
+current() {
+  case $(pactl get-default-sink) in
+    "$HEADSET_SINK") echo headset; return ;;
+    "$SPEAKER_SINK") echo speaker; return ;;
+  esac
+  local sink
+  sink=$(analog_sink) || true
+  LC_ALL=C pactl list sinks | awk -v s="$sink" '
+    /^\s*Name:/ {cur = $2}
+    cur == s && /^\s*Active Port:/ {print ($3 == "analog-output-headphones" ? "headset" : "speaker"); exit}'
+}
+
+follow() {
+  local last="" now
+  sync_once() {
+    case $(pactl get-default-sink 2>/dev/null) in
+      "$SPEAKER_SINK") now=speaker ;;
+      "$HEADSET_SINK") now=headset ;;
+      *) now="" ;;
+    esac
+    if [[ -n $now && $now != "$last" ]]; then
+      apply "$now" || true
+      last=$now
+    fi
+  }
+  sync_once
+  # "server" change events fire when the default sink or source changes.
+  pactl subscribe | while read -r line; do
+    [[ $line == *"on server"* ]] && sync_once
+  done
+}
+
+case ${1:-} in
+  "") [[ $(current) == headset ]] && select_output speaker || select_output headset ;;
+  speaker | headset) select_output "$1" ;;
+  --follow) follow ;;
+  *) echo "Usage: hatdots-audio-toggle [speaker|headset|--follow]" >&2; exit 2 ;;
+esac

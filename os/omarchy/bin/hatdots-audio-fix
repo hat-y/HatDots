@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Realtek ALC897 fix: headphone level and no auto-mute (so plugging the front
+# headset does not silence the rear speaker at the hardware level).
+# The card is found by its codec, not by index: card numbers change when
+# devices are re-enumerated (the Brio webcam took index 2 after an upgrade).
+# Does nothing on machines without this codec.
+set -u
+
+codec=$(grep -l 'Realtek ALC897' /proc/asound/card*/codec#* 2>/dev/null | head -n1)
+[[ -n $codec ]] || exit 0
+card=${codec#/proc/asound/card}
+card=${card%%/*}
+
+amixer -c "$card" sset 'Headphone' 70 unmute >/dev/null 2>&1
+amixer -c "$card" sset 'Auto-Mute Mode' Disabled >/dev/null 2>&1
+exit 0

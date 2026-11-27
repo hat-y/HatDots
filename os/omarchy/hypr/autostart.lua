@@ -6,9 +6,7 @@
 -- o.exec_on_start() is its direct replacement).
 o.exec_on_start("sleep 5 && hat-news")
 
--- Fix audio: headphone volume and auto-mute (Realtek ALC897)
--- Hardware-specific: targets this PC's sound card (ALSA card index 2).
--- Harmless on other machines since amixer's output and errors are
--- discarded either way.
-o.exec_on_start("amixer -c 2 sset 'Headphone' 70 unmute > /dev/null 2>&1")
-o.exec_on_start("amixer -c 2 sset 'Auto-Mute Mode' Disabled > /dev/null 2>&1")
+-- Fix audio: headphone level and no auto-mute (Realtek ALC897). The script
+-- finds the card by codec, so it survives card re-numbering, and does nothing
+-- on machines without this codec.
+o.exec_on_start("hatdots-audio-fix")

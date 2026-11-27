@@ -405,6 +405,16 @@ desktop = ["omarchy"]
   dst = "~/.local/bin/hatdots-launch-terminal-tmux"
 
   [[modules.links]]
+  # autostart.lua runs this on start (ALC897 headphone level / auto-mute).
+  src = "os/omarchy/bin/hatdots-audio-fix"
+  dst = "~/.local/bin/hatdots-audio-fix"
+
+  [[modules.links]]
+  # bindings.lua binds SUPER+ALT+A to this.
+  src = "os/omarchy/bin/hatdots-audio-toggle"
+  dst = "~/.local/bin/hatdots-audio-toggle"
+
+  [[modules.links]]
   # Optional fallback consulted by common/bin/ghostty-multiplexer-new
   # (via `command -v tmux-session-layout`) when herdr isn't on PATH.
   src = "os/omarchy/bin/tmux-session-layout"
