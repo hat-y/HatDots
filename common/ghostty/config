@@ -15,7 +15,7 @@ command = ~/.local/bin/ghostty-multiplexer-new main
 
 # Font
 font-family = JetBrainsMono Nerd Font Mono
-font-size = 10
+font-size = 9
 
 # ── Window ──────────────────────────────────────────────────────────────────
 
@@ -109,3 +109,6 @@ palette = 15=#f3f6f9
 config-file = ?~/.config/hatdots/os.ghostty
 config-file = ?~/.config/hatdots/omarchy.ghostty
 config-file = ?~/.config/hatdots/local.ghostty
+
+# Legacy encoding sends Alt+Shift+Enter the same as Alt+Enter; send CSI-u so tmux can match M-S-Enter.
+keybind = alt+shift+enter=csi:13;4u
