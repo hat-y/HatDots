@@ -3,6 +3,9 @@ name: installer-ci
 on:
   pull_request:
     paths:
+      - "common/bin/**"
+      - "os/*/bin/**"
+      - "bootstrap.sh"
       - "installer/**"
       - "modules.toml"
       - ".github/workflows/installer-ci.yml"
@@ -10,6 +13,9 @@ on:
     branches:
       - main
     paths:
+      - "common/bin/**"
+      - "os/*/bin/**"
+      - "bootstrap.sh"
       - "installer/**"
       - "modules.toml"
       - ".github/workflows/installer-ci.yml"
@@ -93,6 +99,7 @@ jobs:
       fail-fast: false
       matrix:
         os:
+          - ubuntu-latest
           - macos-latest
           - windows-latest
     steps:
@@ -108,6 +115,14 @@ jobs:
       - name: Build installer
         working-directory: installer
         run: go build -o "${{ runner.temp }}/hatdots${{ runner.os == 'Windows' && '.exe' || '' }}" ./cmd/hatdots
+
+      - name: Dry-run (Linux)
+        if: runner.os == 'Linux'
+        env:
+          RUNNER_TEMP_DIR: ${{ runner.temp }}
+        run: |
+          home="$(mktemp -d)"
+          HOME="$home" "$RUNNER_TEMP_DIR/hatdots" --repo "$GITHUB_WORKSPACE" --dry-run --all --yes --os linux
 
       - name: Dry-run (macOS)
         if: runner.os == 'macOS'
@@ -130,3 +145,20 @@ jobs:
           $env:LOCALAPPDATA = Join-Path $home_dir 'AppData\Local'
           & (Join-Path $env:RUNNER_TEMP_DIR 'hatdots.exe') --repo $env:GITHUB_WORKSPACE --dry-run --all --yes
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  shellcheck:
+    name: shellcheck (bash/sh scripts)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Only files with a bash/sh/dash shebang (skips zsh, python, etc.).
+      # -S error keeps CI green on existing warnings; tighten to warning later.
+      - name: shellcheck
+        run: |
+          git ls-files 'common/bin/*' 'os/*/bin/*' bootstrap.sh 'installer/scripts/*.sh' \
+            | while IFS= read -r f; do
+                head -n1 "$f" | grep -Eq '^#!(/usr/bin/env +|/bin/|/usr/bin/)(ba|da)?sh( |$)' && printf '%s\n' "$f"
+              done \
+            | xargs -r shellcheck -S error
