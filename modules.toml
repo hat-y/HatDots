@@ -184,6 +184,20 @@ pacman = ["ghostty", "ghostty-shell-integration", "ghostty-terminfo"]
 brew = ["ghostty"]
 
 [[modules]]
+id = "raycast"
+name = "Raycast"
+# Raycast plays Walker's role (Omarchy launcher) on the Mac. Its settings live
+# in an internal database, not in files: move them with Export/Import
+# (.rayconfig) or Raycast Cloud Sync. Raycast for Windows is not on winget,
+# so it is installed by hand there (see os/windows/README.md).
+description = "Raycast launcher (Walker's role on macOS); settings move via .rayconfig export or Cloud Sync"
+default = false
+os = ["mac"]
+
+[modules.casks]
+brew = ["raycast"]
+
+[[modules]]
 id = "salesforce"
 name = "Salesforce tooling"
 description = "apex-jdtls.jar installer for sf.nvim, plus hat-sf to sync org logins through a private age-encrypted repo"

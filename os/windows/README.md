@@ -114,6 +114,10 @@ New-Item -ItemType SymbolicLink -Path $HOME\.config\starship.toml `
 
 ---
 
+## Raycast (opcional)
+
+Raycast para Windows no está en winget, así que HatDots no lo instala. Bajalo de https://www.raycast.com/windows. Para usar el mismo atajo que en Omarchy y la Mac, asignale `Win+Space` (que Windows usa para cambiar el idioma del teclado: desactivalo si molesta). La configuración se pasa con Export/Import (`.rayconfig`) o con Cloud Sync.
+
 ## Primer arranque (Neovim)
 
 ### 1. Instalación inicial de Tree-sitter CLI

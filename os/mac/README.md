@@ -16,7 +16,7 @@ Dotfiles para macOS, adaptados desde la rama `omarchy-config-merge` de HatDots.
 | Karabiner-Elements           | Elegiste **minimal** (sin mapeos a nivel teclado)  |
 | Omarchy theme hot-reload     | Omarchy es una distro específica, no corre en Mac  |
 | Autostart Hyprland           | Sin compositor, no hay dónde colgar autostart      |
-| Walker / Wofi launcher       | Usá Spotlight (⌘Space) o Raycast                   |
+| Walker / Wofi launcher       | Módulo opcional `raycast` (ver abajo)              |
 | `omarchy-launch-webapp`      | En Mac: Safari Profiles o Chromium con `--app=`    |
 
 ### Lo que **SÍ** está incluido
@@ -27,6 +27,10 @@ Dotfiles para macOS, adaptados desde la rama `omarchy-config-merge` de HatDots.
 - ✅ **tmux** con TPM, continuum, tmux-resurrect + scripts (`tmux-work`, `ghostty-tmux-new`)
 - ✅ **Ghostty** config completa (Gentleman Theme palette + macos-option-as-alt + Cmd+K clear + 52 shaders)
 - ✅ **Newsboat** + script `hat-news` con notificaciones nativas vía `osascript`
+
+### Raycast (opcional)
+
+Cumple el papel de Walker. Se instala con `hatdots --only raycast`. Para usarlo con el mismo atajo que Omarchy, sacale `⌘Space` a Spotlight (Ajustes → Teclado → Atajos → Spotlight) y asignáselo en Raycast. La configuración no vive en archivos: pasala con *Settings → Advanced → Export/Import* (`.rayconfig`) o con Cloud Sync (Pro).
 
 ## � Instalación
 
