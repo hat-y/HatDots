@@ -1,3 +1,4 @@
+require("config.remote_clipboard").setup()
 -- Cross-platform Neovim options.
 -- Clipboard and shell are OS-specific and self-guarded with vim.fn.has(...);
 -- everything below that is a generic editor setting that applies everywhere.
