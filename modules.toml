@@ -393,6 +393,11 @@ desktop = ["omarchy"]
   dst = "~/.config/hypr/autostart.lua"
 
   [[modules.links]]
+  # Required by ~/.config/hypr/hyprland.lua (require("hypr.windowrules")).
+  src = "os/omarchy/hypr/windowrules.lua"
+  dst = "~/.config/hypr/windowrules.lua"
+
+  [[modules.links]]
   # bindings.lua above binds SUPER+RETURN to this; NOT superseded by
   # common/bin/ghostty-multiplexer-new (that wraps the multiplexer choice
   # inside a terminal session, this launches the terminal itself).

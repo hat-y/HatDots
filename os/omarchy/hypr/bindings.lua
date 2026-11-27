@@ -1,36 +1,37 @@
 -- Application bindings.
-o.bind("SUPER + RETURN", "Terminal (Ghostty)", "hatdots-launch-terminal")
-o.bind("SUPER + ALT + RETURN", "Tmux (workspace)", "hatdots-launch-terminal-tmux")
-o.bind("SUPER + SHIFT + RETURN", "Browser", { omarchy = "browser" })
-o.bind("SUPER + SHIFT + F", "File manager", { omarchy = "nautilus" })
-o.bind("SUPER + ALT + SHIFT + F", "File manager (cwd)", { omarchy = "nautilus-cwd" })
-o.bind("SUPER + SHIFT + B", "Browser", { omarchy = "browser" })
-o.bind("SUPER + SHIFT + ALT + B", "Browser (private)", { omarchy = "browser --private" })
-o.bind("SUPER + SHIFT + M", "Music", { omarchy = "or-focus spotify" })
-o.bind("SUPER + SHIFT + ALT + M", "Music TUI", { tui = "cliamp", focus = true })
-o.bind("SUPER + SHIFT + N", "Editor", { omarchy = "editor" })
-o.bind("SUPER + SHIFT + D", "Docker", { tui = "lazydocker" })
-o.bind("SUPER + SHIFT + G", "Signal", { launch = "signal-desktop", focus = "^signal$" })
-o.bind("SUPER + SHIFT + O", "Obsidian", { launch = "obsidian", focus = "^obsidian$" })
-o.bind("SUPER + SHIFT + W", "Typora", { launch = "typora --enable-wayland-ime" })
-o.bind("SUPER + SHIFT + SLASH", "Passwords", { launch = "1password" })
+o.rebind("SUPER + RETURN", "Terminal (Ghostty)", "hatdots-launch-terminal")
+o.rebind("SUPER + ALT + RETURN", "Tmux (workspace)", "hatdots-launch-terminal-tmux")
+o.rebind("SUPER + SHIFT + RETURN", "Browser", { omarchy = "browser" })
+o.rebind("SUPER + ALT + A", "Audio: speaker / headset", "hatdots-audio-toggle")
+o.rebind("SUPER + SHIFT + F", "File manager", { omarchy = "nautilus" })
+o.rebind("SUPER + ALT + SHIFT + F", "File manager (cwd)", { omarchy = "nautilus-cwd" })
+o.rebind("SUPER + SHIFT + B", "Browser", { omarchy = "browser" })
+o.rebind("SUPER + SHIFT + ALT + B", "Browser (private)", { omarchy = "browser --private" })
+o.rebind("SUPER + SHIFT + M", "Music", { launch = "spotifast", focus = "spotifast" })
+o.rebind("SUPER + SHIFT + ALT + M", "Music TUI", { tui = "cliamp", focus = true })
+o.rebind("SUPER + SHIFT + N", "Editor", { omarchy = "editor" })
+o.rebind("SUPER + SHIFT + D", "Docker", { tui = "lazydocker" })
+o.rebind("SUPER + SHIFT + G", "Signal", { launch = "signal-desktop", focus = "^signal$" })
+o.rebind("SUPER + SHIFT + O", "Obsidian", { launch = "obsidian", focus = "^obsidian$" })
+o.rebind("SUPER + SHIFT + W", "Typora", { launch = "typora --enable-wayland-ime" })
+o.rebind("SUPER + SHIFT + SLASH", "Passwords", { launch = "1password" })
 
 -- Web app bindings.
-o.bind("SUPER + SHIFT + A", "ChatGPT", { webapp = "https://chatgpt.com" })
-o.bind("SUPER + SHIFT + ALT + A", "Grok", { webapp = "https://grok.com" })
-o.bind("SUPER + SHIFT + C", "Calendar", { webapp = "https://app.hey.com/calendar/weeks/" })
-o.bind("SUPER + SHIFT + E", "Email", { webapp = "https://app.hey.com" })
-o.bind("SUPER + SHIFT + Y", "YouTube", { webapp = "https://youtube.com/" })
-o.bind("SUPER + SHIFT + ALT + G", "WhatsApp", { webapp = "https://web.whatsapp.com/", focus = true })
-o.bind("SUPER + SHIFT + CTRL + G", "Google Messages", { webapp = "https://messages.google.com/web/conversations", focus = true })
-o.bind("SUPER + SHIFT + P", "Google Photos", { webapp = "https://photos.google.com/", focus = true })
-o.bind("SUPER + SHIFT + S", "Google Maps", { webapp = "https://maps.google.com/", focus = true })
-o.bind("SUPER + SHIFT + X", "X", { webapp = "https://x.com/" })
-o.bind("SUPER + SHIFT + ALT + X", "X Post", { webapp = "https://x.com/compose/post" })
+o.rebind("SUPER + SHIFT + A", "ChatGPT", { webapp = "https://chatgpt.com" })
+o.rebind("SUPER + SHIFT + ALT + A", "Grok", { webapp = "https://grok.com" })
+o.rebind("SUPER + SHIFT + C", "Calendar", { webapp = "https://app.hey.com/calendar/weeks/" })
+o.rebind("SUPER + SHIFT + E", "Email", { webapp = "https://app.hey.com" })
+o.rebind("SUPER + SHIFT + Y", "YouTube", { webapp = "https://youtube.com/" })
+o.rebind("SUPER + SHIFT + ALT + G", "WhatsApp", { webapp = "https://web.whatsapp.com/", focus = true })
+o.rebind("SUPER + SHIFT + CTRL + G", "Google Messages", { webapp = "https://messages.google.com/web/conversations", focus = true })
+o.rebind("SUPER + SHIFT + P", "Google Photos", { webapp = "https://photos.google.com/", focus = true })
+o.rebind("SUPER + SHIFT + S", "Google Maps", { webapp = "https://maps.google.com/", focus = true })
+o.rebind("SUPER + SHIFT + X", "X", { webapp = "https://x.com/" })
+o.rebind("SUPER + SHIFT + ALT + X", "X Post", { webapp = "https://x.com/compose/post" })
 
 -- Add extra bindings below.
 -- o.bind("SUPER + SHIFT + R", "SSH", "alacritty -e ssh your-server")
-o.bind("SUPER + ALT + R", "Meet recording (toggle)", "meet-rec toggle")
+o.rebind("SUPER + ALT + R", "Meet recording (toggle)", "meet-rec toggle")
 
 -- Overwrite existing bindings with hl.unbind() first if needed.
 -- hl.unbind("SUPER + SPACE")
@@ -42,7 +43,11 @@ o.bind("SUPER + ALT + R", "Meet recording (toggle)", "meet-rec toggle")
 -- o.bind("SUPER + PERIOD", nil, { omarchy = "walker -m symbols" })
 
 -- Translator popup (floating Alacritty).
-hl.bind("SUPER + Z", hl.dsp.exec_cmd("omarchy-translator"), { description = "Translator" })
+-- [eco-listen] disabled: hl.bind("SUPER + Z", hl.dsp.exec_cmd("omarchy-translator"), { description = "Translator" })
+
+
+
+
 
 -- BEGIN voice-agent (optional: hold SUPER + Z to talk to Cursor, hear the answer)
 -- Hold to record, release to send; press again while it talks to interrupt.
