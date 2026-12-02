@@ -273,6 +273,46 @@ brew = ["age"]
 winget = ["FiloSottile.age"]
 
 [[modules]]
+id = "oci-sync"
+name = "OCI config sync"
+# Mirrors hat-ssh against the same private age repo: ~/.oci/config + API PEM +
+# optional ~/.config/oci/env*. SSH private keys for VM login stay out of band.
+description = "hat-oci: syncs OCI CLI config, API key and env vault through the private age-encrypted repo of hat-sf"
+default = true
+os = ["linux", "mac", "windows"]
+
+  [[modules.links]]
+  src = "common/bin/hat-oci"
+  dst = "~/.local/bin/hat-oci"
+
+[modules.packages]
+pacman = ["age"]
+brew = ["age"]
+winget = ["FiloSottile.age"]
+
+[[modules]]
+id = "wallpapers"
+name = "HatDots wallpapers"
+# Small static Aether 2k pack (dark + light). Not the Omarchy live mp4s.
+description = "Static wallpaper pack + hat-wallpaper sync/apply helpers"
+default = true
+os = ["linux", "mac", "windows"]
+
+  [[modules.links]]
+  src = "common/bin/hat-wallpaper"
+  dst = "~/.local/bin/hat-wallpaper"
+  os = ["linux", "mac"]
+
+  [[modules.post_install]]
+  command = "common/bin/hat-wallpaper sync"
+  os = ["linux", "mac"]
+
+  [[modules.post_install]]
+  # Stages jpgs next to the PowerShell setter; apply with set-hat-wallpaper.ps1.
+  command = "os/windows/scripts/install-hat-wallpapers.ps1"
+  os = ["windows"]
+
+[[modules]]
 id = "newsboat"
 name = "Newsboat"
 description = "RSS reader config"
@@ -606,7 +646,7 @@ winget = ["Zig.Zig", "LLVM.LLVM", "eza-community.eza", "ajeetdsouza.zoxide"]
 [[modules]]
 id = "gentle-shell"
 name = "Gentle Shell"
-description = "Gentle Shell (Gentleman-Programming/gentle-shell) via its upstream browser installer; skipped if already on PATH"
+description = "Gentle Shell (Gentleman-Programming/gentle-shell) via its upstream browser installer; skipped if already on PATH; installs shared model profiles (no auth)"
 default = false
 
   [[modules.post_install]]
@@ -614,7 +654,16 @@ default = false
   os = ["linux", "mac"]
 
   [[modules.post_install]]
+  # Safe if gentle-shell home is missing (prints skip). Re-run after first GS install.
+  command = "common/bin/hatdots-install-gentle-profiles"
+  os = ["linux", "mac"]
+
+  [[modules.post_install]]
   command = "os/windows/scripts/install-gentle-shell.ps1"
+  os = ["windows"]
+
+  [[modules.post_install]]
+  command = "os/windows/scripts/install-gentle-profiles.ps1"
   os = ["windows"]
 
 # ─── Optional: Shoin (distraction-free Markdown reader/writer) ──────────
@@ -726,3 +775,13 @@ os = ["linux"]
 
 [modules.packages]
 pacman = ["curl", "git", "python", "xdg-utils", "desktop-file-utils", "vulkan-icd-loader"]
+
+[[modules]]
+id = "skill-presentaciones"
+name = "Skill: presentaciones-divulgativas"
+description = "Agent skill to build minimal, animated HTML talks that explain complex topics simply (Pi / Gentle Shell)"
+default = true
+
+  [[modules.links]]
+  src = "common/skills/presentaciones-divulgativas"
+  dst = "~/.pi/agent/skills/presentaciones-divulgativas"

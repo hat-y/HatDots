@@ -64,6 +64,42 @@ hat-ssh sync      # trae y reemplaza (deja un config.bak-<fecha> si difería)
 hat-ssh status    # dice si local y guardado difieren, sin imprimir nada
 ```
 
+Los Hosts OCI (`oci-dapsa`, `oci-demo`, `oci-sellium-test`, `oci-sellium`, …) viven en ese `~/.ssh/config`. Las claves `~/.ssh/dapsa`, `oci-demovantegrate`, etc. se copian a mano una vez a cada máquina (modo 600); no van al repo.
+
+### OCI CLI + env vault entre máquinas
+
+El módulo `oci-sync` instala `hat-oci`: mismo repo privado que `hat-sf`. Cifra `~/.oci/config` (con `key_file=~/.oci/<basename>` portable), el PEM de la API y, si existen, los `~/.config/oci/env*`. No toca las claves SSH de las VMs.
+
+```bash
+hat-oci save      # cifra config + API key + env y los sube
+hat-oci sync      # restaura (deja .bak- si difería)
+hat-oci status    # compara por hash, sin imprimir OCIDs ni tokens
+```
+
+### Profiles de Gentle Shell
+
+El módulo opcional `gentle-shell` además de instalar el binario aplica `common/gentle-shell/profiles.json` (openai / claude / opensources-heavy: solo model+thinking) en `~/.gentle-shell/gentle-ai/profiles.json`. No sincroniza `auth.json`, MCP ni sessions.
+
+### Fondos (pack estático)
+
+El módulo `wallpapers` deja el pack Aether 2k (dark/light) en `~/Wallpapers/hatdots` y, en Omarchy, también en `~/.config/omarchy/backgrounds/hatdots`.
+
+```bash
+hat-wallpaper sync           # solo copia
+hat-wallpaper apply dark     # Linux/macOS: copia + intenta setear el fondo
+# Windows: os/windows/scripts/set-hat-wallpaper.ps1 [-Variant dark|light]
+```
+
+### Checklist: máquina nueva (Mac / Windows / Linux)
+
+1. `./bootstrap.sh` (o `bootstrap.ps1`) e instalar al menos `salesforce`, `ssh-sync`, `oci-sync` (y `gentle-shell` / `wallpapers` si los querés).
+2. `hat-sf init` en la máquina nueva → en una que ya descifra, `hat-sf rekey` → `hat-sf sync`.
+3. `hat-ssh sync` (Hosts OCI) y `hat-oci sync` (CLI + API key + env).
+4. Copiar las claves SSH de las VMs a `~/.ssh/` (modo 600). Probar: `ssh oci-demo`.
+5. Instalar OCI CLI si hace falta; `oci iam region list` debería autenticar.
+6. Gentle Shell: loguear providers una vez (auth no viaja). Profiles ya quedan del post-install.
+7. `hat-wallpaper apply dark` (o el script de Windows).
+
 ### Reemplazos y backups
 
 `hatdots` respalda cualquier archivo o directorio real que vaya a reemplazar (acción `backup-then-link`, con un nombre de backup libre de colisiones) antes de crear el symlink; un symlink ya apuntando al destino correcto se deja intacto (`link-skip-identical`). La preview (CLI o TUI) siempre lista qué se va a respaldar antes de aplicar nada.

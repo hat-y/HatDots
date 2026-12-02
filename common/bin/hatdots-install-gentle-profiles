@@ -1,0 +1,44 @@
+#!/bin/sh
+# Install HatDots Gentle Shell model profiles into the live gentle-ai home.
+# Idempotent. Never touches auth.json, sessions, mcp, or scratch.
+#
+# Copies common/gentle-shell/profiles.json → ~/.gentle-shell/gentle-ai/profiles.json
+# when Gentle Shell's isolated home exists (or after the upstream installer
+# created it). If the home is missing, prints a skip message and exits 0.
+set -eu
+
+_script=$0
+while [ -L "$_script" ]; do
+  _link=$(readlink "$_script")
+  case "$_link" in
+  /*) _script=$_link ;;
+  *) _script="$(dirname "$_script")/$_link" ;;
+  esac
+done
+repo_root="$(CDPATH= cd -- "$(dirname "$_script")/../.." && pwd)"
+src="$repo_root/common/gentle-shell/profiles.json"
+dest_dir="${GENTLE_SHELL_HOME:-$HOME/.gentle-shell}/gentle-ai"
+dest="$dest_dir/profiles.json"
+
+if [ ! -f "$src" ]; then
+  echo "hatdots-install-gentle-profiles: missing $src" >&2
+  exit 1
+fi
+
+if [ ! -d "$dest_dir" ] && [ ! -d "${GENTLE_SHELL_HOME:-$HOME/.gentle-shell}" ]; then
+  echo "gentle-shell home not found; skip profiles (install the gentle-shell module first)"
+  exit 0
+fi
+
+mkdir -p "$dest_dir"
+if [ -f "$dest" ] && cmp -s "$src" "$dest"; then
+  echo "gentle-shell profiles already up to date"
+  exit 0
+fi
+
+if [ -f "$dest" ]; then
+  cp "$dest" "$dest.bak-$(date +%Y%m%d-%H%M%S)"
+fi
+cp "$src" "$dest"
+chmod 600 "$dest"
+echo "gentle-shell profiles installed → $dest"
