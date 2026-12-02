@@ -50,7 +50,16 @@ hat-sf sync                # trae el repo e importa solo las que faltan
 hat-sf add mi-alias        # loguea una org nueva y la guarda
 ```
 
-Para sumar la Mac o la máquina Windows (igual en ambas): `hat-sf init` allá (sube su clave) y, en una máquina que ya descifra, `hat-sf rekey`. Recién ahí `hat-sf sync` puede descifrar.
+Para sumar la Mac o la máquina Windows (igual en ambas): `hat-sf init` allá (sube su clave) y, en una máquina que ya descifra:
+
+```bash
+git -C ~/.config/hatdots/sf-orgs pull --ff-only   # trae la clave nueva
+hat-sf rekey
+hat-ssh rekey
+hat-oci rekey
+```
+
+`hat-sf rekey` solo recifra las orgs; SSH y OCI tienen su propio `rekey` (un `save` no alcanza si el plaintext no cambió). Recién después `hat-sf sync` / `hat-ssh sync` / `hat-oci sync` pueden descifrar en la máquina nueva.
 
 `hat-sf-export` y `hat-sf-import` siguen sirviendo para pasar un archivo con contraseña a mano (`~/sf-orgs.age`) sin dejarlo guardado. Ese archivo es una credencial: se importa y se borra. Ningún comando imprime las auth URL. Una org con el token vencido, revocado o logueada con JWT no se puede copiar: el comando la nombra y sigue con el resto. Esa se loguea a mano con `sf org login web --alias <alias>`.
 
@@ -93,7 +102,7 @@ hat-wallpaper apply dark     # Linux/macOS: copia + intenta setear el fondo
 ### Checklist: máquina nueva (Mac / Windows / Linux)
 
 1. `./bootstrap.sh` (o `bootstrap.ps1`) e instalar al menos `salesforce`, `ssh-sync`, `oci-sync` (y `gentle-shell` / `wallpapers` si los querés).
-2. `hat-sf init` en la máquina nueva → en una que ya descifra, `hat-sf rekey` → `hat-sf sync`.
+2. `hat-sf init` en la máquina nueva → en una que ya descifra: `git -C ~/.config/hatdots/sf-orgs pull --ff-only && hat-sf rekey && hat-ssh rekey && hat-oci rekey` → en la nueva: `hat-sf sync`.
 3. `hat-ssh sync` (Hosts OCI) y `hat-oci sync` (CLI + API key + env).
 4. Copiar las claves SSH de las VMs a `~/.ssh/` (modo 600). Probar: `ssh oci-demo`.
 5. Instalar OCI CLI si hace falta; `oci iam region list` debería autenticar.

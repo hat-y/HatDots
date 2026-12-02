@@ -126,6 +126,25 @@ class HatSsh(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
         self.assertFalse((self.a["repo"] / "ssh-config.age").exists())
 
+    def test_rekey_allows_new_recipient(self):
+        self.put(self.a, SECRET)
+        self.assertEqual(self.hat(self.a, "save").returncode, 0)
+        # Register a third machine after the first save (like hat-sf init elsewhere).
+        c = self.machine("c")
+        pub = run(["ssh-keygen", "-y", "-f", str(c["key"])]).stdout
+        (self.a["repo"] / "recipients" / "c.pub").write_text(pub)
+        for cmd in (["add", "recipients/c.pub"], ["commit", "-qm", "c"], ["push", "-q"]):
+            self.assertEqual(run(["git", "-C", str(self.a["repo"]), *cmd], env=self.a["env"]).returncode, 0)
+        r = self.hat(self.a, "rekey")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.no_leak(r)
+        run(["git", "clone", "-q", str(self.remote), str(c["repo"])], env=c["env"])
+        # Point c's env at the clone (machine() left repo empty for non-a).
+        c["env"] = {**c["env"], "HATDOTS_SF_HOME": str(c["repo"])}
+        r = self.hat(c, "sync")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(c["cfg"].read_text(), SECRET)
+
     def test_unknown_command(self):
         self.assertEqual(self.hat(self.a, "nope").returncode, 2)
         self.assertEqual(self.hat(self.a).returncode, 2)

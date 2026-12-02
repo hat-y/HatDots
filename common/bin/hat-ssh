@@ -29,6 +29,8 @@ Uso: hat-ssh <comando>
   save      cifra el config de ssh al repo privado y lo sube
   sync      trae el repo y reemplaza el config (deja un .bak- si difería)
   status    dice si el config local y el guardado difieren
+  rekey     vuelve a cifrar el blob para todas las claves de recipients/
+            (después de hat-sf init en una máquina nueva)
 
 Usa el repo y la clave de hat-sf (hat-sf init primero). Nunca imprime el contenido.
 EOF2
@@ -142,9 +144,28 @@ cmd_status() {
 	fi
 }
 
+cmd_rekey() {
+	local f args=() n=0
+	prepare || exit 1
+	[ -f "$STORED" ] || { err "No hay ssh config guardado. Corré hat-ssh save."; exit 1; }
+	repo_git pull -q --ff-only || { err "No pude actualizar $SF_REPO."; exit 1; }
+	for f in "$SF_REPO"/recipients/*.pub; do
+		if [ -f "$f" ]; then args+=(-R "$f"); n=$((n + 1)); fi
+	done
+	[ "$n" -gt 0 ] || { err "No hay claves en $SF_REPO/recipients. Corré hat-sf init."; exit 1; }
+	tmp="$(mktemp "${TMPDIR:-/tmp}/hat-ssh.XXXXXX")"
+	trap '[ -z "$tmp" ] || rm -f "$tmp"' EXIT
+	decrypt_to "$tmp" || exit 1
+	# Always re-encrypt even if plaintext matches — recipients may have changed.
+	age "${args[@]}" -o "$STORED.tmp" "$tmp" || { err "age no pudo cifrar."; rm -f "$STORED.tmp"; exit 1; }
+	mv -f "$STORED.tmp" "$STORED"
+	commit_and_push "Recifra el ssh config para las claves actuales" ssh-config.age || exit 1
+	ok "Recifrado para $n claves."
+}
+
 case "${1:-}" in
 -h|--help|help) usage ;;
-save|sync|status)
+save|sync|status|rekey)
 	cmd="$1"
 	[ $# -eq 1 ] || { err "$cmd no toma argumentos."; exit 2; }
 	"cmd_$cmd"

@@ -45,6 +45,8 @@ Uso: hat-oci <comando>
   save      cifra config + API key + env vault al repo privado y lo sube
   sync      trae el repo y restaura (deja .bak- si difería)
   status    dice si local y guardado difieren (sin imprimir secretos)
+  rekey     vuelve a cifrar los blobs para todas las claves de recipients/
+            (después de hat-sf init en una máquina nueva)
 
 Usa el repo y la clave de hat-sf (hat-sf init primero). Nunca imprime OCIDs,
 fingerprints ni el contenido de los env.
@@ -368,9 +370,42 @@ cmd_status() {
 	[ "$same" -eq 1 ] || exit 1
 }
 
+cmd_rekey() {
+	local n=0 f plain
+	prepare || exit 1
+	age_recipients || exit 1
+	repo_git pull -q --ff-only || { err "No pude actualizar $SF_REPO."; exit 1; }
+	[ -f "$STORED_CFG" ] && [ -f "$STORED_KEY" ] || { err "Faltan oci-config.age / oci-api-key.age. Corré hat-oci save."; exit 1; }
+	for f in "$SF_REPO"/recipients/*.pub; do
+		[ -f "$f" ] && n=$((n + 1))
+	done
+
+	tmp="$(mktemp "${TMPDIR:-/tmp}/hat-oci.XXXXXX")"
+	trap '[ -z "${tmp:-}" ] || rm -f "$tmp"' EXIT
+
+	decrypt_file "$STORED_CFG" "$tmp" || exit 1
+	age "${_age_args[@]}" -o "$STORED_CFG.tmp" "$tmp" || { err "age no pudo cifrar config."; exit 1; }
+	mv -f "$STORED_CFG.tmp" "$STORED_CFG"
+
+	decrypt_file "$STORED_KEY" "$tmp" || exit 1
+	age "${_age_args[@]}" -o "$STORED_KEY.tmp" "$tmp" || { err "age no pudo cifrar API key."; exit 1; }
+	mv -f "$STORED_KEY.tmp" "$STORED_KEY"
+
+	set -- oci-config.age oci-api-key.age
+	if [ -f "$STORED_ENV" ]; then
+		decrypt_file "$STORED_ENV" "$tmp" || exit 1
+		age "${_age_args[@]}" -o "$STORED_ENV.tmp" "$tmp" || { err "age no pudo cifrar env."; exit 1; }
+		mv -f "$STORED_ENV.tmp" "$STORED_ENV"
+		set -- "$@" oci-env.age
+	fi
+
+	commit_and_push "Recifra OCI para las claves actuales" "$@" || exit 1
+	ok "Recifrado para $n claves."
+}
+
 case "${1:-}" in
 -h|--help|help) usage ;;
-save|sync|status)
+save|sync|status|rekey)
 	cmd="$1"
 	[ $# -eq 1 ] || { err "$cmd no toma argumentos."; exit 2; }
 	"cmd_$cmd"
