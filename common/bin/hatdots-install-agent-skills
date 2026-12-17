@@ -1,0 +1,140 @@
+#!/bin/sh
+# Third-party agent skills for Cursor, Claude, Pi, and the other agents
+# HatDots already links its own skills into. Gentle's skills stay with the
+# gentle-shell module.
+#
+# Clones into ${XDG_DATA_HOME:-~/.local/share}/hatdots/agent-skills and
+# symlinks each skill directory. An existing real directory is left in
+# place. A symlink is replaced. Idempotent.
+#
+# Salesforce is two pieces: the Pi extension salesforce/sf-pi, and the
+# skill library forcedotcom/sf-skills (~265 skills). sf-skills is linked
+# for every agent except Pi; Pi installs that library itself with
+# `/sf-skills defaults install global` after sf-pi is present.
+set -eu
+
+root="${XDG_DATA_HOME:-$HOME/.local/share}/hatdots/agent-skills"
+
+homes="
+$HOME/.agents/skills
+$HOME/.cursor/skills
+$HOME/.claude/skills
+$HOME/.codex/skills
+$HOME/.pi/agent/skills
+$HOME/.gemini/skills
+$HOME/.gemini/config/skills
+$HOME/.config/opencode/skills
+$HOME/.hermes/skills
+"
+
+pi_home="$HOME/.pi/agent/skills"
+
+sync_repo() {
+	url=$1
+	name=$2
+	dest="$root/$name"
+	if [ -d "$dest/.git" ]; then
+		echo "hatdots agent-skills: update $name"
+		git -C "$dest" pull --ff-only || echo "hatdots agent-skills: $name did not fast-forward; left the existing checkout" >&2
+	else
+		echo "hatdots agent-skills: clone $name"
+		mkdir -p "$(dirname "$dest")"
+		git clone --depth=1 "$url" "$dest"
+	fi
+}
+
+link_skill() {
+	src=$1
+	name=$2
+	skip_pi=${3:-0}
+	if [ ! -f "$src/SKILL.md" ]; then
+		echo "hatdots agent-skills: skip $name (no SKILL.md at $src)" >&2
+		return 0
+	fi
+	printf '%s\n' "$homes" | while IFS= read -r home; do
+		[ -n "$home" ] || continue
+		if [ "$skip_pi" = 1 ] && [ "$home" = "$pi_home" ]; then
+			continue
+		fi
+		dest="$home/$name"
+		if [ -L "$dest" ]; then
+			ln -sfn "$src" "$dest"
+			continue
+		fi
+		if [ -e "$dest" ]; then
+			echo "hatdots agent-skills: skip $dest (already a real directory)"
+			continue
+		fi
+		mkdir -p "$home"
+		ln -s "$src" "$dest"
+	done
+}
+
+link_children() {
+	parent=$1
+	skip_pi=${2:-0}
+	if [ ! -d "$parent" ]; then
+		echo "hatdots agent-skills: skip missing dir $parent" >&2
+		return 0
+	fi
+	for dir in "$parent"/*; do
+		[ -d "$dir" ] || continue
+		[ -f "$dir/SKILL.md" ] || continue
+		link_skill "$dir" "$(basename "$dir")" "$skip_pi"
+	done
+}
+
+install_sf_pi() {
+	if ! command -v pi >/dev/null 2>&1; then
+		echo "hatdots agent-skills: pi is not on PATH; SF Pi extension skipped. Install gentle-shell, re-run this module, then in Pi run: /sf-skills defaults install global"
+		return 0
+	fi
+	settings="$HOME/.pi/agent/settings.json"
+	clone="$HOME/.pi/agent/git/github.com/salesforce/sf-pi"
+	if [ -f "$settings" ] && grep -q 'git:github.com/salesforce/sf-pi' "$settings"; then
+		if [ -d "$clone/.git" ]; then
+			echo "hatdots agent-skills: update sf-pi"
+			git -C "$clone" pull --ff-only || echo "hatdots agent-skills: sf-pi pull did not fast-forward; left the existing checkout" >&2
+		fi
+		echo "hatdots agent-skills: sf-pi already installed. In Pi: /sf-skills defaults install global"
+		return 0
+	fi
+	echo "hatdots agent-skills: install sf-pi"
+	pi install git:github.com/salesforce/sf-pi
+	echo "hatdots agent-skills: in Pi, run /reload and /sf-skills defaults install global"
+}
+
+install_sf_pi
+
+sync_repo https://github.com/forcedotcom/sf-skills.git sf-skills
+link_children "$root/sf-skills/skills" 1
+
+sync_repo https://github.com/czlonkowski/n8n-skills.git n8n-skills
+link_children "$root/n8n-skills/skills" 0
+
+sync_repo https://github.com/pbakaus/impeccable.git impeccable
+link_skill "$root/impeccable" impeccable 0
+
+sync_repo https://github.com/tt-a1i/archify.git archify
+link_skill "$root/archify" archify 0
+
+sync_repo https://github.com/tt-a1i/first-principles-skill.git first-principles
+link_skill "$root/first-principles" first-principles 0
+
+sync_repo https://github.com/angular/skills.git angular-skills
+link_skill "$root/angular-skills/angular-developer" angular-developer 0
+
+sync_repo https://github.com/blader/humanizer.git humanizer
+link_skill "$root/humanizer" humanizer 0
+
+sync_repo https://github.com/akin-ozer/cc-devops-skills.git cc-devops-skills
+link_skill "$root/cc-devops-skills/devops-skills-plugin/skills/github-actions-generator" github-actions-generator 0
+link_skill "$root/cc-devops-skills/devops-skills-plugin/skills/github-actions-validator" github-actions-validator 0
+
+sync_repo https://github.com/RexYoung000/pi-ui-workflow.git pi-ui-workflow
+link_skill "$root/pi-ui-workflow/skills/ui-workflow" ui-workflow 0
+
+sync_repo https://github.com/google-gemini/demolab.git gemini-demolab
+link_skill "$root/gemini-demolab/skills/gemini-frontend-design" gemini-frontend-design 0
+
+echo "hatdots agent-skills: done"

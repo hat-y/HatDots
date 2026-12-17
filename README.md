@@ -87,7 +87,18 @@ hat-oci status    # compara por hash, sin imprimir OCIDs ni tokens
 
 ### Profiles de Gentle Shell
 
-El módulo opcional `gentle-shell` además de instalar el binario aplica `common/gentle-shell/profiles.json` (openai / claude / opensources-heavy: solo model+thinking) en `~/.gentle-shell/gentle-ai/profiles.json`. No sincroniza `auth.json`, MCP ni sessions.
+El módulo opcional `gentle-shell` además de instalar el binario aplica `common/gentle-shell/profiles.json` (openai / claude / opensources-heavy: solo model+thinking) en `~/.gentle-shell/gentle-ai/profiles.json`. No sincroniza `auth.json`, MCP ni sessions. Las skills de Gentleman las trae ese instalador.
+
+### Skills de terceros
+
+El módulo `agent-skills` (Linux y macOS, viene marcado) clona el resto y las enlaza en `~/.cursor/skills`, `~/.claude/skills`, `~/.pi/agent/skills` y los otros homes de agentes. Los checkouts quedan en `~/.local/share/hatdots/agent-skills`. Si una skill ya existe como directorio real, no la pisa.
+
+Salesforce son dos repos, los dos:
+
+- https://github.com/salesforce/sf-pi — la extensión de Pi. Si `pi` está en el PATH y todavía no está instalada, el script corre `pi install git:github.com/salesforce/sf-pi`.
+- https://github.com/forcedotcom/sf-skills — la librería (~265 skills: Apex, LWC, Flow, SOQL, Agentforce, y el resto). Se enlaza para Cursor y Claude. En Pi la carga la extensión: después de instalar, abrí Pi y corré `/sf-skills defaults install global`.
+
+El resto del módulo: `czlonkowski/n8n-skills`, `pbakaus/impeccable`, `tt-a1i/archify`, `tt-a1i/first-principles-skill`, `angular/skills` (solo `angular-developer`), `blader/humanizer`, `akin-ozer/cc-devops-skills` (solo generator y validator), `RexYoung000/pi-ui-workflow` y `google-gemini/demolab` (solo `gemini-frontend-design`).
 
 ### Fondos (pack estático)
 
@@ -101,7 +112,7 @@ hat-wallpaper apply dark     # Linux/macOS: copia + intenta setear el fondo
 
 ### Checklist: máquina nueva (Mac / Windows / Linux)
 
-1. `./bootstrap.sh` (o `bootstrap.ps1`) e instalar al menos `salesforce`, `ssh-sync`, `oci-sync` (y `gentle-shell` / `wallpapers` si los querés).
+1. `./bootstrap.sh` (o `bootstrap.ps1`) e instalar al menos `salesforce`, `ssh-sync`, `oci-sync`, `agent-skills` (y `gentle-shell` / `wallpapers` si los querés). `agent-skills` en Linux y macOS baja las skills de terceros, sf-pi y sf-skills.
 2. `hat-sf init` en la máquina nueva → en una que ya descifra: `git -C ~/.config/hatdots/sf-orgs pull --ff-only && hat-sf rekey && hat-ssh rekey && hat-oci rekey` → en la nueva: `hat-sf sync`.
 3. `hat-ssh sync` (Hosts OCI) y `hat-oci sync` (CLI + API key + env).
 4. Copiar las claves SSH de las VMs a `~/.ssh/` (modo 600). Probar: `ssh oci-demo`.

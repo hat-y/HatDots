@@ -785,3 +785,26 @@ default = true
   [[modules.links]]
   src = "common/skills/presentaciones-divulgativas"
   dst = "~/.pi/agent/skills/presentaciones-divulgativas"
+
+# Gentle's own skills stay with the gentle-shell installer. This module is
+# the rest: n8n, impeccable, archify, first-principles, angular-developer,
+# humanizer, the two GitHub Actions skills, ui-workflow, gemini-frontend-design,
+# plus Salesforce. Salesforce is two repos: salesforce/sf-pi (the Pi extension)
+# and forcedotcom/sf-skills (the ~265-skill library Pi loads with
+# `/sf-skills defaults install global`). Checkouts live under
+# ~/.local/share/hatdots/agent-skills and are symlinked into the same agent
+# homes as the outbound skills. A directory that already exists for real is
+# left alone.
+[[modules]]
+id = "agent-skills"
+name = "Third-party agent skills"
+description = "Clones n8n, impeccable, archify, Angular, humanizer, GitHub Actions, UI workflow, Gemini frontend, and Salesforce (sf-pi + sf-skills) and links them into every agent skill dir. Gentle skills are not included."
+default = true
+os = ["linux", "mac"]
+
+  [[modules.post_install]]
+  command = "common/bin/hatdots-install-agent-skills"
+
+[modules.packages]
+pacman = ["git"]
+brew = ["git"]
