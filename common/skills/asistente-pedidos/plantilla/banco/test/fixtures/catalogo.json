@@ -1,0 +1,7 @@
+[
+  { "codigo": "YER-1", "nombre": "Yerba Suave", "presentacion": "1 kg", "precio": 4000 },
+  { "codigo": "ARR-1", "nombre": "Arroz Largo", "presentacion": "1 kg", "precio": 1500 },
+  { "codigo": "FID-1", "nombre": "Fideos Tirabuzón", "presentacion": "500 g", "precio": null },
+  { "codigo": "ACE-9", "nombre": "Aceite Girasol", "presentacion": "900 ml", "precio": 2000 },
+  { "codigo": "ACE-15", "nombre": "Aceite Girasol", "presentacion": "1,5 litros", "precio": 3100 }
+]

@@ -1,0 +1,1 @@
+{ "nombre": "haiku", "modelo": "anthropic/claude-haiku-5.5", "respaldo": "openai/gpt-6-luna", "limiteMs": 7000 }

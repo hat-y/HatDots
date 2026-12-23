@@ -1,0 +1,10 @@
+{
+  "nombre": "Distribuidora Prueba", "rubro": "almacén mayorista", "descripcion": "Vende a comercios.",
+  "pais": "AR", "idioma": "es", "trato": "vos", "emojis": false, "zonaHoraria": "America/Argentina/Buenos_Aires", "moneda": "ARS",
+  "unidad": { "singular": "caja", "plural": "cajas" }, "vendeA": "comercios",
+  "noAtiende": [{ "quien": "un consumidor final", "respuesta": "Vendemos solo a comercios. Podés comprar en www.tienda.example" }],
+  "datos": { "horario": "Lunes a viernes de 9 a 18" },
+  "envio": { "costo": 3500, "retiro": true },
+  "requiereRegistro": true,
+  "temasDelEquipo": ["facturación"]
+}

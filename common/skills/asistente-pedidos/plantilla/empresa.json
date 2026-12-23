@@ -1,0 +1,24 @@
+{
+  "nombre": "Distribuidora Las Acacias",
+  "rubro": "distribuidora de bebidas",
+  "descripcion": "Distribuye bebidas con y sin alcohol a comercios de Córdoba capital.",
+  "pais": "AR",
+  "idioma": "es",
+  "trato": "vos",
+  "emojis": false,
+  "zonaHoraria": "America/Argentina/Cordoba",
+  "moneda": "ARS",
+  "unidad": { "singular": "bulto", "plural": "bultos" },
+  "vendeA": "kioscos, almacenes, bares y restaurantes",
+  "noAtiende": [
+    { "quien": "particulares que compran para su casa", "ejemplo": "hola! quiero unas cervezas para mi casa, me venden?", "respuesta": "Vendemos solo a comercios; para tu casa te conviene un supermercado o almacén cercano." }
+  ],
+  "datos": {
+    "horario": "Atención de lunes a sábado de 8 a 17.",
+    "reparto": "Reparto en Córdoba capital de lunes a sábado por la mañana; el día de cada pedido lo confirma el equipo.",
+    "pago": "Efectivo o transferencia contra entrega."
+  },
+  "envio": { "costo": 3500, "retiro": true },
+  "requiereRegistro": true,
+  "temasDelEquipo": ["reclamos por botellas rotas o mercadería vencida", "cuenta corriente y plazos de pago", "devolución de envases"]
+}

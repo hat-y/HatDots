@@ -1,0 +1,11 @@
+{
+  "name": "asistente-pedidos",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node n8n/workflow.mjs && node --test",
+    "chat": "node chat.mjs",
+    "n8n": "node n8n/workflow.mjs",
+    "banco": "node banco/correr.mjs"
+  }
+}

@@ -1,0 +1,18 @@
+[
+  { "codigo": "AGU-500", "nombre": "Agua mineral sin gas", "presentacion": "pack 12 x 500 ml", "alias": ["agüita", "agua chica"], "precio": 6200 },
+  { "codigo": "AGU-1500", "nombre": "Agua mineral sin gas", "presentacion": "pack 6 x 1,5 l", "alias": ["agua grande"], "precio": 5600 },
+  { "codigo": "AGU-20L", "nombre": "Agua mineral", "presentacion": "bidón 20 l", "alias": ["bidón"], "precio": 4800 },
+  { "codigo": "SOD-1500", "nombre": "Soda", "presentacion": "sifón 1,5 l x 6", "alias": ["sifón"], "precio": 5100 },
+  { "codigo": "COL-500", "nombre": "Gaseosa cola", "presentacion": "pack 12 x 500 ml", "alias": ["coca"], "precio": 11800 },
+  { "codigo": "COL-1500", "nombre": "Gaseosa cola", "presentacion": "pack 6 x 1,5 l", "alias": ["coca"], "precio": 10900 },
+  { "codigo": "COL-2250", "nombre": "Gaseosa cola", "presentacion": "pack 8 x 2,25 l", "alias": ["coca grande"], "precio": 17500 },
+  { "codigo": "LIM-2250", "nombre": "Gaseosa lima limón", "presentacion": "pack 8 x 2,25 l", "alias": ["sprite"], "precio": 16400 },
+  { "codigo": "TON-1500", "nombre": "Agua tónica", "presentacion": "pack 6 x 1,5 l", "alias": ["tónica"], "precio": 9800 },
+  { "codigo": "CER-473", "nombre": "Cerveza rubia", "presentacion": "lata 473 ml x 24", "alias": ["birra"], "precio": 31200 },
+  { "codigo": "CER-1L", "nombre": "Cerveza rubia", "presentacion": "botella retornable 1 l x 12", "alias": ["birra", "porrón"], "precio": 27600 },
+  { "codigo": "CEN-473", "nombre": "Cerveza negra", "presentacion": "lata 473 ml x 24", "precio": 33400 },
+  { "codigo": "FER-750", "nombre": "Fernet", "presentacion": "caja 6 x 750 ml", "precio": 58000 },
+  { "codigo": "VIN-750", "nombre": "Vino tinto malbec", "presentacion": "caja 6 x 750 ml", "alias": ["tinto"], "precio": 24500 },
+  { "codigo": "JUG-1L", "nombre": "Jugo de naranja", "presentacion": "pack 8 x 1 l", "precio": 12300 },
+  { "codigo": "ENE-250", "nombre": "Bebida energizante", "presentacion": "lata 250 ml x 24", "alias": ["speed"], "precio": null }
+]

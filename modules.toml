@@ -786,6 +786,36 @@ default = true
   src = "common/skills/presentaciones-divulgativas"
   dst = "~/.pi/agent/skills/presentaciones-divulgativas"
 
+[[modules]]
+id = "skill-asistente-pedidos"
+name = "Skill: asistente-pedidos"
+description = "Agent skill to build and measure WhatsApp/web order assistants (n8n + LLM): XML prompt, guards, n8n flow, test bank and local A/B comparator"
+default = true
+
+  [[modules.links]]
+  src = "common/skills/asistente-pedidos"
+  dst = "~/.agents/skills/asistente-pedidos"
+
+  [[modules.links]]
+  src = "common/skills/asistente-pedidos"
+  dst = "~/.claude/skills/asistente-pedidos"
+
+  [[modules.links]]
+  src = "common/skills/asistente-pedidos"
+  dst = "~/.codex/skills/asistente-pedidos"
+
+  [[modules.links]]
+  src = "common/skills/asistente-pedidos"
+  dst = "~/.gemini/skills/asistente-pedidos"
+
+  [[modules.links]]
+  src = "common/skills/asistente-pedidos"
+  dst = "~/.cursor/skills/asistente-pedidos"
+
+  [[modules.links]]
+  src = "common/skills/asistente-pedidos"
+  dst = "~/.config/opencode/skills/asistente-pedidos"
+
 # Gentle's own skills stay with the gentle-shell installer. This module is
 # the rest: n8n, impeccable, archify, first-principles, angular-developer,
 # humanizer, the two GitHub Actions skills, ui-workflow, gemini-frontend-design,

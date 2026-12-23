@@ -1,0 +1,1 @@
+{ "nombre": "razonamiento-bajo", "modelo": "openai/gpt-6-luna", "respaldo": "google/gemini-3.1-flash-lite", "razonamiento": "low", "limiteMs": 7000 }
