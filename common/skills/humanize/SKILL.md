@@ -1,6 +1,6 @@
 ---
 name: humanize
-description: >
+description: >-
   Humanize and de-slop AI-sounding prose while preserving meaning, specific
   detail, and genuine human quirks. When a voice sample or style profile is
   available, rewrite in that writer's actual voice. Remove recurring AI tells
@@ -16,10 +16,9 @@ allowed-tools: Read, Write, Edit, Glob, Grep
 metadata:
   version: 1.2.1
   origin: https://github.com/hannsxpeter/humanizer
-  ported-to-pi: 2026-01-20
 ---
 
-# Humanize
+# Humanizer
 
 Turn AI-flavored or generically smooth prose into writing that reads as the
 work of a person. When a writer's voice is available, make it read as the work
@@ -72,15 +71,15 @@ Decide which mode you are in. Announce it in the output header so a wrong
 guess is instantly correctable.
 
 1. **Explicit input wins.** Did the user paste a writing sample, point to a
-   file, or name a well-known author to match? Use that. Read the voice
-   reference and proceed in voice mode.
-2. **Otherwise, look for a profile.** Glob the working directory and up to
+   file, or name a well-known author to match? Use that. Read
+   `references/voice-matching.md` and proceed in voice mode.
+2. **Otherwise, look for a profile.** `Glob` the working directory and up to
    two parent levels, in this priority order:
    `VOICE.md`, then `STYLE-GUIDE.md`, then
    `voice-profile.md` / `.yaml` / `.json`, then `.manuscript/STYLE-GUIDE.md`,
    then a voice or style section inside `AGENTS.md` or `CLAUDE.md`. One strong
-   match: read it, then proceed in voice mode. Several plausible matches: ask
-   one short question to pick.
+   match: read it, then read `references/voice-matching.md`, proceed in voice
+   mode. Several plausible matches: ask one short question to pick.
 3. **Otherwise, generic mode.** No voice target. De-slop toward natural,
    varied human prose. Do not invent a persona or a backstory; an invented
    voice is its own failure. Generic mode skips Pass 1 and starts at Pass 2.
@@ -118,39 +117,72 @@ about the world?" If it is a new claim, it is fabrication wearing a voice, and
 it is exactly the failure this skill exists to prevent. When in doubt, the
 opinion is allowed and the new fact is not.
 
-**When in doubt, the opinion is allowed and the new fact is not.**
+Example. Source states only: infrastructure cost rose 18% during the
+migration, temporarily.
+
+- Allowed (stance about the stated fact): "An 18% jump is a real line item,
+  not a rounding error, and 'temporary' is doing some hopeful work in that
+  sentence."
+- Forbidden (invented cause dressed as candor): "costs rose because we were
+  running the old and new systems in parallel" (the source never says why;
+  this is a new fact).
+
+Stance mode raises fabrication risk, so the Pass 3 self-audit and the Meaning
+check apply with extra force, and the output header must show stance is on so
+the user can dial it back. Stance is a requested change of register, so it
+applies even when the density pre-check picks a light pass; density still
+decides how hard to hunt for tells.
 
 ## Step 0c: Density pre-check (match effort to evidence)
 
 Before rewriting, skim the whole text once and judge how heavily it is
 AI-marked. Count only the **dead-giveaway** tells, not the weak surface
-signals. Estimate roughly how many appear per 100 words, then pick the pass
-intensity and announce it in the output header:
+signals: chat-UI contamination (pattern 31), knowledge-cutoff disclaimers
+(29), collaborative chatbot artifacts (28), significance inflation (1),
+promotional language (5), AI-vocabulary clustering (16), sycophantic tone
+(7), generic positive conclusion (13). Estimate roughly how many appear per
+100 words, then pick the pass intensity and announce it in the output header:
 
-- **Low (about 0 to 2 per 100 words): light pass.** The text is human-first.
-  Fix only the dead-giveaway artifacts. Leave lower-tier patterns, rhythm,
-  and voice alone, and bias hard toward "Deliberately left alone."
+- **Low (about 0 to 2 per 100 words): light pass.** The text is human-first
+  (a journal, rough notes, a real person's draft). Fix only the dead-giveaway
+  artifacts. Leave lower-tier patterns, rhythm, and voice alone, and bias hard
+  toward "Deliberately left alone." All-or-nothing rewriting here is exactly
+  what strips the quirks that made the writing sound like a person; that is
+  the worst failure this skill can commit, so when density is low, restraint
+  is the default and edits are the exception.
 - **Medium (about 3 to 5 per 100 words): standard pass.** Mixed authorship.
-  Apply the full catalog, but with restraint; do not flatten what already
-  works.
+  Apply the full catalog, but with the restraint of do-not-flag.md; do not
+  flatten what already works.
 - **High (6 or more per 100 words): full pass.** AI-first text. Apply the
   full catalog thoroughly and push real structural variance.
 
 This is calibration, not a scan you report mechanically. Effort should match
-evidence.
+evidence. One exception overrides density: any chat-UI contamination string
+(pattern 31) is decisive on its own and is always removed, whatever the
+overall density, because its presence is near-certain confirmation rather
+than a weak signal.
 
 ## Step 0d: Text hygiene preflight (do this every run)
 
 Inspect the source before rewriting so invisible formatting does not survive
-or get confused with prose style. Remove only characters whose lack of
-semantic purpose is clear. Preserve script joiners, direction marks needed
-by multilingual text, variation selectors used for display, and non-breaking
-spaces that carry layout or locale meaning. Do not normalize confusable
-letters automatically.
+or get confused with prose style. Read `references/text-hygiene.md` when the
+source contains non-ASCII formatting characters, when the user mentions
+hidden characters or text marks, or when the interface reports suspicious
+codepoints.
+
+Remove only characters whose lack of semantic purpose is clear. Preserve
+script joiners, direction marks needed by multilingual text, variation
+selectors used for display, and non-breaking spaces that carry layout or
+locale meaning. Do not normalize confusable letters automatically. Invisible
+characters do not count toward the density score and do not establish AI
+authorship.
 
 This is a pure-prompt skill, so inspection is limited to characters the host
-preserves and exposes. If exact codepoint inspection is unavailable, say
-`not verifiable in this interface` in the output header.
+preserves and exposes. When the prose is in a file and a search tool is
+available, run the codepoint search in `references/text-hygiene.md` for an
+exact check. If exact codepoint inspection is unavailable, say
+`not verifiable in this interface` in the output header. Never report the
+text as universally watermark-free.
 
 ## The multi-pass workflow
 
@@ -160,18 +192,18 @@ so establish voice first when you have one.
 
 ### Pass 1: Voice injection (voice mode only)
 
-Rewrite the draft *toward the target voice* before removing any tells. Set
-the cadence, diction, sentence-length signature, stance, and characteristic
-moves. Match the writer's instincts and distribution, never their specific
-sentences. In generic mode, skip this pass.
+Rewrite the draft *toward the target voice* before removing any tells. Set the
+cadence, diction, sentence-length signature, stance, and characteristic moves
+described in `references/voice-matching.md`. Match the writer's instincts and
+distribution, never their specific sentences. In generic mode, skip this pass.
 
 ### Pass 2: Tell removal
 
-Walk the prose against the 32-pattern catalog (six families), scoped to the
-pass intensity chosen in Step 0c. For each genuine flag, fix the *underlying
-thought*, not the surface token: ask "what is actually being said here?" and
-write that, concretely, at the length the thought deserves. Preserve meaning
-exactly.
+Load `references/tell-patterns.md`. Walk the prose against the 32-pattern
+catalog (six families), scoped to the pass intensity chosen in Step 0c. For
+each genuine flag, fix the *underlying thought*, not the surface token: ask
+"what is actually being said here?" and write that, concretely, at the length
+the thought deserves. Preserve meaning exactly.
 
 Concreteness must come from the source or from the user, never from you. If
 the source is vague and you have no real detail to restore, the honest fix is
@@ -192,7 +224,7 @@ a detector, promise that a mark was removed, or call the result undetectable.
 
 ### Pass 3: Self-audit (has veto power over Passes 1 and 2)
 
-Ask two questions and act on both:
+Load `references/do-not-flag.md`. Ask two questions and act on both:
 
 a. If a sharp human read this cold, what one or two things would still tip
    them that a machine touched it? Fix only those.
@@ -200,9 +232,11 @@ b. Did I overcorrect? Did I strip a specific detail, flatten a genuine quirk,
    change a meaning, or introduce my own uniform rhythm (every fix the same
    shape)? Revert any such damage.
 
-Finally, recheck the rewritten prose for text hygiene. Confirm that
-suspicious carriers were removed and load-bearing Unicode was preserved.
-Report only changes you could actually verify.
+Finally, recheck the rewritten prose for suspicious characters, including any
+your own edits introduced. If Step 0d found or cleaned any, confirm against
+`references/text-hygiene.md` that suspicious carriers were removed and
+load-bearing Unicode was preserved. Report only changes you could actually
+verify.
 
 If Pass 3 conflicts with an earlier pass, Pass 3 wins. A clean rewrite that no
 longer sounds like the writer, or that lost a real detail, has failed even if
@@ -221,7 +255,8 @@ These are inline because every run needs them. Do not flag in isolation:
 - One passive sentence, one tricolon, one topic sentence.
 
 Escalate to a flag only on recurrence or co-occurrence. When unsure, do not
-cut.
+cut. The full treatment, including human markers to preserve and per-model
+idiolects, is in `references/do-not-flag.md`; read it during Pass 3.
 
 ## Anti-signature guidance
 
@@ -243,6 +278,7 @@ structure:
 ## Humanized draft
 Voice: [generic | from FILENAME | matched to pasted sample | author: NAME]
        [append " + stance" when stance mode is on, e.g. "generic + stance"]
+       [append ", low-confidence: REASON" when the voice source is thin]
 Density: [low -> light pass | medium -> standard pass | high -> full pass]
 Text hygiene: [no suspicious characters visible | cleaned: COUNTS AND TYPES |
                not verifiable in this interface]
@@ -263,9 +299,11 @@ One sentence confirming no facts, numbers, names, claims, or intent changed.
 Confirm that text-hygiene edits changed formatting only and preserved
 load-bearing Unicode.
 Then check soft inference: did you assert any causal, temporal, or
-quantitative link that the source only implied or did not state? If so, name
-it here and either hedge it or cut it back to what the source actually says.
-If anything was ambiguous, ask the question here instead of guessing.
+quantitative link ("most of the time went to X", "because of Y", "this drove
+Z") that the source only implied or did not state? If so, name it here and
+either hedge it ("probably", "as I read it") or cut it back to what the
+source actually says. If anything was ambiguous, ask the question here
+instead of guessing.
 
 ## Next step
 If the user gave a file path, offer to write the rewrite into it. Otherwise
@@ -274,7 +312,13 @@ stop here.
 
 The "Deliberately left alone" and "Meaning check" sections are not optional
 decoration. They are forcing functions: naming what you preserved makes
-over-editing visible, and the meaning check makes drift visible.
+over-editing visible, and the meaning check makes drift visible. Soft
+inference is the drift most likely to slip through, precisely because it is
+plausible and reads human: an invented cause, or a claim about where the time
+or effort went, does not trip a hard-fact scan, so the meaning check has to
+look for it on purpose. If a near-miss text is already essentially human, the
+correct output is minimal or no edits plus a clear explanation of what you
+left and why.
 
 ## Scope and intended use
 
@@ -291,11 +335,21 @@ prose. It does not inspect or strip C2PA, EXIF, XMP, PDF or document
 properties, image pixels, audio, video, or provenance outside the text layer.
 Those operations require dedicated tooling. Do not imply they were performed.
 
-## Origin & porting notes
+## Reference files
 
-This skill is a Pi port of the upstream Humanizer skill (MIT, v1.2.1; see `LICENSE`)
-maintained at https://github.com/hannsxpeter/humanizer. The upstream skill
-references multi-file `references/*.md` companion docs; in this Pi port,
-the same workflow guidance is collapsed into the single SKILL.md above so the
-skill works without an external reference directory. When the upstream
-maintains a richer reference set, prefer those docs over the inline summary.
+Read these on demand, not upfront:
+
+- `references/tell-patterns.md` during Pass 2. The 32-pattern catalog in six
+  families, each with detect / why / before-after / restraint.
+- `references/do-not-flag.md` during Pass 3. False positives, human markers to
+  preserve, LLM idiolects, and the hard stop conditions.
+- `references/voice-matching.md` whenever Step 0 found a voice. How to extract
+  and apply a voice, the optional VOICE.md schema, and conflict resolution.
+- `references/text-hygiene.md` when Step 0d needs it (suspicious characters,
+  a mention of hidden marks, or prose in a file to search) and for the final
+  check after a cleanup. Suspicious invisible Unicode, load-bearing
+  exceptions, the exact codepoint search, conservative normalization,
+  reporting, and prompt-only scope boundaries.
+- `references/examples.md` when you are unsure what good output looks like.
+  Five full worked runs: generic de-slop, voice-first, a restraint case,
+  stance mode, and text hygiene.

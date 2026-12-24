@@ -9,7 +9,7 @@ description: >
   this way", or auto-detects complex decision-making contexts like architecture,
   scaling, migration, and hard debugging. Skip for direct implementation,
   small changes, boilerplate, or when the user explicitly says "just do it".
-allowed-tools: Read, Write, Edit, Glob, Grep, Bash
+allowed-tools: Read, Glob, Grep
 metadata:
   version: 1.0.0
   origin: https://github.com/swapnildahiphale/first-principles-thinking-skill
