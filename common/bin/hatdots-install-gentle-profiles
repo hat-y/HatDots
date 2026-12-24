@@ -2,9 +2,9 @@
 # Install HatDots Gentle Shell model profiles into the live gentle-ai home.
 # Idempotent. Never touches auth.json, sessions, mcp, or scratch.
 #
-# Copies common/gentle-shell/profiles.json → ~/.gentle-shell/gentle-ai/profiles.json
-# when Gentle Shell's isolated home exists (or after the upstream installer
-# created it). If the home is missing, prints a skip message and exits 0.
+# Copies common/gentle-shell/profiles.json → ~/.gentle-shell/config/gentle-ai/profiles.json
+# (the bundled Gentle Shell config home) when that home exists. If the home is
+# missing, prints a skip message and exits 0.
 set -eu
 
 _script=$0
@@ -17,7 +17,7 @@ while [ -L "$_script" ]; do
 done
 repo_root="$(CDPATH= cd -- "$(dirname "$_script")/../.." && pwd)"
 src="$repo_root/common/gentle-shell/profiles.json"
-dest_dir="${GENTLE_SHELL_HOME:-$HOME/.gentle-shell}/gentle-ai"
+dest_dir="${GENTLE_SHELL_HOME:-$HOME/.gentle-shell}/config/gentle-ai"
 dest="$dest_dir/profiles.json"
 
 if [ ! -f "$src" ]; then

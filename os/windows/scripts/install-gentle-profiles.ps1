@@ -6,7 +6,7 @@ for ($i = 0; $i -lt 6; $i++) {
     $root = Split-Path $root -Parent
 }
 $src = Join-Path $root 'common\gentle-shell\profiles.json'
-$destDir = Join-Path $HOME '.gentle-shell\gentle-ai'
+$destDir = Join-Path $HOME '.gentle-shell\config\gentle-ai'
 $dest = Join-Path $destDir 'profiles.json'
 
 if (-not (Test-Path $src)) {

@@ -87,7 +87,7 @@ hat-oci status    # compara por hash, sin imprimir OCIDs ni tokens
 
 ### Profiles de Gentle Shell
 
-El módulo opcional `gentle-shell` además de instalar el binario aplica `common/gentle-shell/profiles.json` (openai / claude / opensources-heavy: solo model+thinking) en `~/.gentle-shell/gentle-ai/profiles.json`. No sincroniza `auth.json`, MCP ni sessions. Las skills de Gentleman las trae ese instalador.
+El módulo opcional `gentle-shell` además de instalar el binario aplica `common/gentle-shell/profiles.json` (openai / claude / opensources-heavy: solo model+thinking) en `~/.gentle-shell/config/gentle-ai/profiles.json`, que es la carpeta que lee el Gentle Shell bundled. No sincroniza `auth.json`, MCP ni sessions. Las skills de Gentleman las trae ese instalador.
 
 ### Skills de terceros
 

@@ -27,11 +27,11 @@ func TestRealManifest_GentleShellOptionalOnAllOSes(t *testing.T) {
 
 	cases := []struct {
 		plat domain.Platform
-		want string
+		want []string
 	}{
-		{domain.Platform{OS: domain.Linux, PkgManager: domain.Pacman, Env: linuxEnv()}, "common/bin/hatdots-install-gentle-shell"},
-		{domain.Platform{OS: domain.Mac, PkgManager: domain.Brew, Env: linuxEnv()}, "common/bin/hatdots-install-gentle-shell"},
-		{domain.Platform{OS: domain.Windows, PkgManager: domain.Winget, Env: map[string]string{"HOME": "/h", "LOCALAPPDATA": "/h/AppData/Local"}}, "os/windows/scripts/install-gentle-shell.ps1"},
+		{domain.Platform{OS: domain.Linux, PkgManager: domain.Pacman, Env: linuxEnv()}, []string{"common/bin/hatdots-install-gentle-shell", "common/bin/hatdots-install-gentle-profiles"}},
+		{domain.Platform{OS: domain.Mac, PkgManager: domain.Brew, Env: linuxEnv()}, []string{"common/bin/hatdots-install-gentle-shell", "common/bin/hatdots-install-gentle-profiles"}},
+		{domain.Platform{OS: domain.Windows, PkgManager: domain.Winget, Env: map[string]string{"HOME": "/h", "LOCALAPPDATA": "/h/AppData/Local"}}, []string{"os/windows/scripts/install-gentle-shell.ps1", "os/windows/scripts/install-gentle-profiles.ps1"}},
 	}
 	for _, c := range cases {
 		plan, err := domain.BuildPlan(m, c.plat, []string{"gentle-shell"}, alwaysMissingFS{})
@@ -44,8 +44,8 @@ func TestRealManifest_GentleShellOptionalOnAllOSes(t *testing.T) {
 				posts = append(posts, a.Command)
 			}
 		}
-		if len(posts) != 1 || posts[0] != c.want {
-			t.Errorf("%s post-install = %v, want [%s]", c.plat.OS, posts, c.want)
+		if strings.Join(posts, "\n") != strings.Join(c.want, "\n") {
+			t.Errorf("%s post-install = %v, want %v", c.plat.OS, posts, c.want)
 		}
 	}
 }
