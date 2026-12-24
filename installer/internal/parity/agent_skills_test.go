@@ -23,7 +23,7 @@ func newSkillsHome(t *testing.T) skillsHome {
 	h := skillsHome{t: t, home: filepath.Join(root, "home"), bin: filepath.Join(root, "bin")}
 	h.checkouts = filepath.Join(h.home, ".local/share/hatdots/agent-skills")
 	h.write(filepath.Join(h.bin, "git"), "#!/bin/sh\ncase \"$*\" in *' pull '*) exit 0 ;; esac\nexit 97\n")
-	for _, repo := range []string{"sf-skills", "n8n-skills", "impeccable", "archify", "first-principles", "angular-skills", "humanizer", "cc-devops-skills", "pi-ui-workflow", "gemini-demolab"} {
+	for _, repo := range []string{"sf-skills", "n8n-skills", "impeccable", "archify", "angular-skills", "humanizer", "cc-devops-skills", "pi-ui-workflow", "gemini-demolab"} {
 		if err := os.MkdirAll(filepath.Join(h.checkouts, repo, ".git"), 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -95,6 +95,25 @@ func TestAgentSkillsLinksEverySkill(t *testing.T) {
 	h.wantLink(h.claude("impeccable"), filepath.Join(h.checkouts, "impeccable/.agents/skills/impeccable"))
 	h.wantLink(h.claude("archify"), filepath.Join(h.checkouts, "archify/archify"))
 	h.wantLink(h.claude("humanizer"), filepath.Join(h.checkouts, "humanizer"))
+}
+
+func TestAgentSkillsLinksRepoSkills(t *testing.T) {
+	h := newSkillsHome(t)
+	skills, err := filepath.Abs("../../../common/skills")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := filepath.Join(skills, "first-principles")
+	h.link(filepath.Join(h.checkouts, "first-principles"), h.claude("first-principles"))
+	h.write(filepath.Join(h.home, ".cursor/skills/first-principles/SKILL.md"), "mine\n")
+
+	h.run(0)
+
+	h.wantLink(h.claude("first-principles"), want)
+	for _, name := range []string{"first-principles", "higiene-comentarios-codigo", "humanize"} {
+		h.wantLink(filepath.Join(h.home, ".pi/agent/skills", name), filepath.Join(skills, name))
+	}
+	h.wantContent(filepath.Join(h.home, ".cursor/skills/first-principles/SKILL.md"), "mine\n")
 }
 
 func TestAgentSkillsRemovesOnlyItsOwnDisabledLinks(t *testing.T) {

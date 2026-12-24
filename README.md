@@ -98,7 +98,7 @@ Salesforce son dos repos, los dos:
 - https://github.com/salesforce/sf-pi — la extensión de Pi. Si `pi` está en el PATH y todavía no está instalada, el script corre `pi install git:github.com/salesforce/sf-pi`.
 - https://github.com/forcedotcom/sf-skills — la librería (~265 skills: Apex, LWC, Flow, SOQL, Agentforce, y el resto). Se enlaza para Cursor y Claude. En Pi la carga la extensión: después de instalar, abrí Pi y corré `/sf-skills defaults install global`.
 
-El resto del módulo: `czlonkowski/n8n-skills`, `pbakaus/impeccable`, `tt-a1i/archify`, `tt-a1i/first-principles-skill`, `angular/skills` (solo `angular-developer`), `blader/humanizer`, `akin-ozer/cc-devops-skills` (solo generator y validator), `RexYoung000/pi-ui-workflow` y `google-gemini/demolab` (solo `gemini-frontend-design`).
+El resto del módulo: `czlonkowski/n8n-skills`, `pbakaus/impeccable`, `tt-a1i/archify`, `angular/skills` (solo `angular-developer`), `blader/humanizer`, `akin-ozer/cc-devops-skills` (solo generator y validator), `RexYoung000/pi-ui-workflow` y `google-gemini/demolab` (solo `gemini-frontend-design`). Tres no se clonan y viven en `common/skills`: `higiene-comentarios-codigo` (propia), `first-principles` (adaptada de `swapnildahiphale/first-principles-thinking-skill`) y `humanize` (adaptada de `hannsxpeter/humanizer`).
 
 ### Fondos (pack estático)
 

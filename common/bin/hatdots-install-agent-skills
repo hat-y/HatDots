@@ -18,6 +18,15 @@
 # `/sf-skills defaults install global` after sf-pi is present.
 set -eu
 
+_script=$0
+while [ -L "$_script" ]; do
+	_link=$(readlink "$_script")
+	case $_link in
+	/*) _script=$_link ;;
+	*) _script=$(dirname "$_script")/$_link ;;
+	esac
+done
+repo_root="$(CDPATH= cd -- "$(dirname "$_script")/../.." && pwd)"
 root="${XDG_DATA_HOME:-$HOME/.local/share}/hatdots/agent-skills"
 
 homes="
@@ -197,8 +206,10 @@ link_skill "$root/impeccable/.agents/skills/impeccable" impeccable 0
 sync_repo https://github.com/tt-a1i/archify.git archify
 link_skill "$root/archify/archify" archify 0
 
-sync_repo https://github.com/tt-a1i/first-principles-skill.git first-principles
-link_skill "$root/first-principles" first-principles 0
+# Kept in this repo, not checkouts.
+for name in first-principles higiene-comentarios-codigo humanize; do
+	link_skill "$repo_root/common/skills/$name" "$name" 0
+done
 
 sync_repo https://github.com/angular/skills.git angular-skills
 link_skill "$root/angular-skills/angular-developer" angular-developer 0

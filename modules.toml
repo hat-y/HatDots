@@ -825,7 +825,8 @@ default = true
   dst = "~/.config/opencode/skills/asistente-pedidos"
 
 # Gentle's own skills stay with the gentle-shell installer. This module is
-# the rest: n8n, impeccable, archify, first-principles, angular-developer,
+# the rest: the three kept in common/skills (first-principles,
+# higiene-comentarios-codigo, humanize), n8n, impeccable, archify, angular-developer,
 # humanizer, the two GitHub Actions skills, ui-workflow, gemini-frontend-design,
 # plus Salesforce. Salesforce is two repos: salesforce/sf-pi (the Pi extension)
 # and forcedotcom/sf-skills (the ~265-skill library Pi loads with
