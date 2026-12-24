@@ -26,14 +26,17 @@ Transforma temas tecnicos o complejos en presentaciones HTML autocontenidas, min
 8. **Relato primero, lecciones al final**: recorre el caso y sus consecuencias sin cortar el flujo con teoria; las conclusiones van al cierre, cuando la audiencia ya vio la evidencia.
 9. **Pausa de consolidacion**: antes del escalon tecnico mas complejo, una diapositiva breve de «Repasemos hasta aca» que ensamble en un solo esquema visual las piezas ya entendidas.
 
+10. **Primeros principios**: reduce el tema a los hechos que no dependen de ninguna herramienta (que se necesita, que lo limita, que cuesta) y reconstruye la solucion desde ahi. Si una slide se apoya en «es la buena practica», falta explicar por que.
+11. **Profundidad segun la audiencia**: el caso y la maqueta no cambian. Para publico no tecnico, muestra consecuencias y deja los nombres tecnicos en el anexo; para publico tecnico, suma el nombre, el limite y el costo despues de la intuicion.
+
 ## Direccion visual profesional (cero emojis)
 
 Una presentacion divulgativa se ve seria cuando cada elemento visual explica algo en lugar de decorar:
 
 - **Cero emojis en todo el HTML**: ni en titulos, tarjetas, listas, insignias, botones ni notas del orador. Usa tipografia fuerte, numeros grandes, geometria simple o trazos vectoriales.
 - **Objetos, imagenes y diagramas SVG propios**: representa la maqueta fisica y los conceptos clave con `<svg>` inline limpios (trazo de 1.5 a 2px, colores de las variables CSS de la paleta, sin sombras pesadas ni adornos) o con imagenes/capturas reales que aporte el usuario. Si un icono no ayuda a entender, eliminalo y deja espacio en blanco. Para reutilizar la maqueta, generala con una sola funcion o `<symbol>` y resalta en cada slide la pieza que se explica.
-- **Micro-animaciones conceptuales**: en las diapositivas centrales, pequenas animaciones SVG o CSS que muestren el mecanismo en vivo: un flujo que se bifurca dibujando lineas con `stroke-dashoffset`, un componente fijo frente a otro que alterna versiones, un indicador que oscila para mostrar ruido, una cadena de pasos donde un fallo corta la serie, un corte visual sobre texto. Movimiento suave y sobrio.
-- **Impresion y accesibilidad**: respeta `@media (prefers-reduced-motion: reduce)` y asegurate de que `@media print` muestre todos los fragmentos y el estado final de cada diagrama. Truco: el estado final es el estilo base y la animacion arranca desde el inicial (`animation-fill-mode: both`), asi apagar la animacion deja el diagrama completo.
+- **Micro-animaciones conceptuales por pasos**: en las diapositivas centrales, cada avance muestra una causa y su efecto antes de pasar a la siguiente slide. Usa pequenas animaciones SVG o CSS que muestren el mecanismo en vivo: un flujo que se bifurca dibujando lineas con `stroke-dashoffset`, un componente fijo frente a otro que alterna versiones, un indicador que oscila para mostrar ruido, una cadena de pasos donde un fallo corta la serie, un corte visual sobre texto. Movimiento suave y sobrio.
+- **Impresion y accesibilidad**: respeta `@media (prefers-reduced-motion: reduce)` y asegurate de que `@media print` muestre todos los fragmentos y el estado final de cada diagrama. Truco: el estado final es el estilo base y los pasos pendientes se ocultan con una clase que solo aplica en `@media screen`. Con movimiento reducido los pasos siguen existiendo, pero cambian sin transicion.
 
 ## Pasos
 
@@ -56,8 +59,52 @@ Un unico archivo `.html` autocontenido (sin fuentes ni librerias externas):
 
 - **Estetica minimalista**: paleta sobria de alto contraste (fondo oscuro profundo o claro editorial), tipografia del sistema, mucho espacio en blanco y una sola idea principal por diapositiva.
 - **Pieza visual protagonista**: en los conceptos clave, la maqueta SVG animada, una traza paso a paso o una comparacion limpia, en lugar de tarjetas identicas con texto.
-- **Ritmo progresivo**: transiciones suaves entre slides (250 a 400 ms) y revelado progresivo de fragmentos al avanzar.
-- **Controles para presentar**: flechas y espacio, barra de progreso superior, notas del orador con la tecla `N` (etiquetadas «Notas del orador») y `@media print` listo para exportar a PDF con `P`.
+- **Ritmo progresivo**: transiciones suaves entre slides (250 a 400 ms) y revelado progresivo de fragmentos o pasos al avanzar.
+- **Controles para presentar**: flechas y espacio, barra de progreso superior, panel «Notas del orador» con `N`, fondo con `B` y `@media print` listo para exportar a PDF con `P`.
+
+#### Viewport sin scroll
+
+- Cada slide ocupa `100dvh` (con `100vh` como respaldo) y entra completa, sin scroll.
+- Tipografia fluida con `clamp()`; el texto de lectura nunca baja de 18px a 1280x720. Si no entra, recorta o divide la slide: no achiques la letra ni lo tapes con `overflow: hidden`.
+- SVG con `viewBox` y `preserveAspectRatio="xMidYMid meet"`, dentro de contenedores flex o grid con `min-height: 0` para que puedan encogerse.
+- Los textos largos van en HTML dentro de su recuadro, no en `<text>` de SVG, que no corta lineas. En el SVG quedan solo etiquetas cortas.
+- Anexo tecnico y diccionario se abren en un modal centrado (`<dialog>`), que se cierra con `Escape` y es el unico lugar con scroll interno. En impresion salen como paginas finales.
+
+#### Un layout por intencion
+
+Elige el layout segun lo que la slide tiene que lograr y no repitas el mismo en dos slides seguidas. Varia la composicion; la maqueta, la paleta y la tipografia se mantienen para que siga siendo una sola historia.
+
+| Intencion | Layout |
+| --- | --- |
+| Abrir con el gancho | Hero: una frase o numero dominante |
+| Explicar una idea con su dibujo | Split editorial: texto breve y SVG |
+| Mostrar una evolucion | Columnas progresivas |
+| Contrastar dos polos o antes y despues | Comparador con la misma escala |
+| Recorrer un proceso | Mapa de estaciones |
+| Dejar probar una variable | Simulador interactivo con un solo control |
+| Cerrar | Cierre circular: retoma la imagen de apertura |
+
+Usa el simulador solo si mover el control ensena algo que una traza no muestra.
+
+#### Navegacion y pasos
+
+- `Flecha Derecha` y `Espacio` avanzan un paso y, al agotar los pasos, cambian de slide. `Flecha Izquierda` retrocede igual y entra a la slide anterior en su ultimo paso.
+- Guarda un unico estado `{slide, paso}` y dibuja a partir de el, sin temporizadores encadenados: retroceder o avanzar rapido siempre deja la escena correcta.
+- Entre 2 y 5 pasos por escena, cada uno con su frase en el guion.
+- Los atajos no actuan mientras el foco esta en un control o hay un modal abierto.
+
+#### Paletas y fondos
+
+- 4 paletas en variables CSS, elegibles desde un control discreto. Cada una cumple WCAG AA: 4.5:1 en texto, 3:1 en texto grande y en trazos que transmiten informacion. Calcula el contraste, no lo estimes a ojo, y midelo tambien sobre el fondo animado.
+- La tecla `B` recorre Grilla Tecnica, Matriz de Puntos, Ambient Glow y sin fondo. El fondo es tenue y lento, y se apaga con movimiento reducido y al imprimir. Si compite con el diagrama, arranca sin fondo.
+- El color nunca es la unica senal: acompanalo con forma, etiqueta o posicion.
+- La eleccion se guarda en `localStorage` dentro de `try/catch`; el deck funciona igual si no esta disponible.
+
+#### Panel del orador
+
+- `N` abre un panel con dos vistas: el guion paso a paso, que resalta el paso actual, y la historia completa de corrido. Incluye un boton para copiar el texto, con respaldo si `navigator.clipboard` falla al abrir el archivo local.
+- Escribe el guion como habla una persona: frases cortas, la pregunta de transicion y donde hacer una pausa. No repitas lo que ya se lee en pantalla.
+- El panel se ve si se comparte la pantalla completa. Avisalo al entregar y recomenda ensayar con el o copiar el guion a otro dispositivo.
 
 ### 4. Auditar claridad y estetica antes de entregar
 
@@ -66,7 +113,10 @@ Un unico archivo `.html` autocontenido (sin fuentes ni librerias externas):
 - Las diapositivas conceptuales clave incluyen una maqueta SVG, traza visual o micro-animacion que explica el mecanismo.
 - La historia tiene una tension de dos polos, al menos una pregunta de transicion («¿por que no...?»), un cierre circular conectado al inicio y lecciones separadas al final.
 - Ningun concepto se repite en dos diapositivas y cada slide se escanea en menos de 5 segundos.
-- Animaciones, teclado, revelado de fragmentos y toggle de notas funcionan sin errores; ninguna slide necesita scroll en 1440x900.
+- Abre el archivo en un navegador y recorrelo entero: avanzar, retroceder, `N`, `B`, `P`, las 4 paletas y los modales funcionan sin errores de consola.
+- A 1280x720, 1440x900 y 1920x1080 ninguna slide necesita scroll ni recorta contenido, en su ultimo paso y con todos los textos dentro de su recuadro.
+- La vista de impresion muestra el estado final de cada slide.
+- Si no pudiste abrir un navegador, dilo al entregar en lugar de dar estas comprobaciones por hechas.
 
 ## Errores comunes
 
@@ -77,3 +127,5 @@ Un unico archivo `.html` autocontenido (sin fuentes ni librerias externas):
 - **Caer en tono melodramatico o poetico**: lenguaje claro, directo y profesional.
 - **Abrir con un mapa lleno de jerga**: reemplaza el indice tecnico por 3 o 4 preguntas cotidianas.
 - **Sobrecargar la pantalla con texto o terminal**: codigo, tablas densas y comandos van al anexo.
+- **Repetir la misma plantilla en todas las slides**: elige el layout por intencion.
+- **Animar para lucirse**: si un paso no agrega una causa o un efecto, quitalo.
