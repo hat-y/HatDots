@@ -29,19 +29,27 @@
 [user]
 	name = facusbrr
 	email = facusbrr@gmail.com
+# gh on PATH. An absolute /usr/bin/gh breaks macOS, where Homebrew owns gh.
+# A machine can still override this from ~/.gitconfig.local, included below.
 [credential "https://github.com"]
 	helper = 
-	helper = !/usr/bin/gh auth git-credential
+	helper = !gh auth git-credential
 [credential "https://gist.github.com"]
 	helper = 
-	helper = !/usr/bin/gh auth git-credential
+	helper = !gh auth git-credential
 [credential "https://origin.cursor.com/git"]
 	helper = 
-	helper = !/home/hat/.local/bin/origin credential-helper
+	helper = !~/.local/bin/origin credential-helper
 [credential "https://origin.cursor.com"]
 	helper = 
-	helper = !/home/hat/.local/bin/origin credential-helper
+	helper = !~/.local/bin/origin credential-helper
 # Per-machine settings (email, signing, credential helper) live outside the
 # public repo, in ~/.gitconfig.local. Missing file = ignored.
 [include]
 	path = ~/.gitconfig.local
+[http "https://origin.cursor.com"]
+	postBuffer = 67108864
+[fetch]
+	uriprotocols = https
+[transfer]
+	bundleURI = true
