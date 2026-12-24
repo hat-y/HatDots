@@ -132,7 +132,7 @@ portable_config() {
 	[ -n "$key_path" ] || { err "No hay key_file= en $src."; return 1; }
 	# Expand leading ~ for existence check only.
 	case "$key_path" in
-	~/*) key_path="$HOME/${key_path#~/}" ;;
+	"~/"*) key_path="$HOME/${key_path#"~/"}" ;;
 	esac
 	[ -f "$key_path" ] || { err "No existe la API key $key_path (key_file en $src)."; return 1; }
 	base="$(basename "$key_path")"

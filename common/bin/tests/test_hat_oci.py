@@ -156,6 +156,16 @@ class HatOci(unittest.TestCase):
         self.assertIn("difiere", r.stdout + r.stderr)
         self.no_leak(r)
 
+    def test_config_with_tilde_key_file(self):
+        self.seed(self.a)
+        cfg = self.a["cfg"].read_text().replace(str(self.a["api_key"]), "~/.oci/facundo_gayoso_private.pem")
+        self.a["cfg"].write_text(cfg)
+        for command in ("save", "status"):
+            r = self.hat(self.a, command)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.no_leak(r)
+        self.assertEqual(self.a["cfg"].read_text(), cfg)
+
     def test_save_without_config_fails(self):
         r = self.hat(self.a, "save")
         self.assertNotEqual(r.returncode, 0)
