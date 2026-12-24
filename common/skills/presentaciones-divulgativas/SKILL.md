@@ -45,6 +45,8 @@ Una presentacion divulgativa se ve seria cuando cada elemento visual explica alg
 
 Identifica a quien va dirigida la charla (tecnico, negocio o mixto), define la tension de dos polos que atraviesa el tema y elige el conflicto o dato inicial que volveras a cerrar al final. Arranca por la experiencia cotidiana o el problema real, nunca por el nombre de la herramienta.
 
+Si el usuario no dice para que es ni como tiene que verse, no lo frenes con preguntas ni uses un estilo por defecto: resume en una frase que tiene que entender la audiencia, asume publico mixto y saca de esa frase la historia y la identidad visual. Al entregar, di que asumiste.
+
 ### 2. Organizar la historia en 4 actos
 
 1. **El problema real**: parte de algo cotidiano, plantea la tension central y siembra el fallo o dato inicial que queda pendiente.
@@ -56,9 +58,9 @@ Comandos, formulas, detalles de implementacion o glosario van a un **anexo tecni
 
 ### 3. Construir el archivo HTML minimalista y animado
 
-Un unico archivo `.html` autocontenido (sin fuentes ni librerias externas):
+Un unico archivo `.html` autocontenido (sin librerias ni pedidos a la red; las fuentes van incrustadas):
 
-- **Estetica minimalista**: paleta sobria de alto contraste (fondo oscuro profundo o claro editorial), tipografia del sistema, mucho espacio en blanco y una sola idea principal por diapositiva.
+- **Estetica minimalista**: identidad propia del tema (ver «Identidad visual»), alto contraste, mucho espacio en blanco y una sola idea principal por diapositiva.
 - **Pieza visual protagonista**: en los conceptos clave, la maqueta SVG animada, una traza paso a paso o una comparacion limpia, en lugar de tarjetas identicas con texto.
 - **Ritmo progresivo**: transiciones suaves entre slides (250 a 400 ms) y revelado progresivo de fragmentos o pasos al avanzar.
 - **Controles para presentar**: flechas y espacio, barra de progreso superior, fondo con `B` y `@media print` listo para exportar a PDF con `P`.
@@ -94,10 +96,27 @@ Usa el simulador solo si mover el control ensena algo que una traza no muestra.
 - Entre 2 y 5 pasos por escena, cada uno con su frase en el guion.
 - Los atajos no actuan mientras el foco esta en un control o hay un modal abierto.
 
-#### Paletas y fondos
+#### Identidad visual
 
-- 4 paletas en variables CSS, elegibles desde un control discreto. Cada una cumple WCAG AA: 4.5:1 en texto, 3:1 en texto grande y en trazos que transmiten informacion. Calcula el contraste, no lo estimes a ojo, y midelo tambien sobre el fondo animado.
-- La tecla `B` recorre Grilla Tecnica, Matriz de Puntos, Ambient Glow y sin fondo. El fondo es tenue y lento, y se apaga con movimiento reducido y al imprimir. Si compite con el diagrama, arranca sin fondo.
+La letra, los colores y el fondo salen de lo que se explica, no de una plantilla. Decidelos antes de escribir CSS, en este orden:
+
+1. **Si hay marca o un estilo pedido, manda eso**: usa sus colores, tipografia y recursos reales.
+2. **Si no, parte de la idea central**: toma la frase de lo que hay que entender y busca el lugar fisico donde eso pasa. Suele ser el mismo mundo de la maqueta. Anota sus materiales, sus carteles y sus marcas.
+3. **Traduce ese mundo a decisiones**:
+   - **Colores**: los de sus materiales. Un color de fondo, uno de superficie, un acento para lo que hay que mirar y uno de alerta para los errores.
+   - **Letra**: la que se veria en ese lugar para los titulos, y una muy legible de la misma familia de ideas para leer.
+   - **Fondo**: una textura del material, tenue. Solo se mueve si en ese mundo se mueve.
+   - **Detalles**: dos o tres formas propias (un sello, una etiqueta, una muesca) usadas donde significan algo.
+
+Ejemplo: explicar GTM es explicar como algo sale de un lugar y llega a la persona correcta. Ese mundo es el despacho: carton, etiquetas blancas, tinta azul de sello, titulos en estencil, fondo corrugado y codigo de barras en la ficha. No lo copies en otros temas: es el razonamiento, no una plantilla.
+
+Prueba: tapa los textos. Si el deck podria ser de cualquier otro tema, la identidad todavia es generica. Si cuesta leerlo o distrae del diagrama, te pasaste.
+
+Reglas tecnicas:
+
+- Fuentes con licencia que permita incrustarlas (por ejemplo, SIL OFL), en WOFF2 y base64, solo con los pesos usados y con la licencia anotada en un comentario. Comprueba que tengan acentos, `ñ` y `¿`. Si no puedes conseguirlas, usa la del sistema mas cercana y dilo al entregar.
+- Dos versiones de la misma identidad, clara y oscura, en variables CSS y elegibles desde un control discreto. La tecla `B` muestra o quita el fondo.
+- Las dos cumplen WCAG AA: 4.5:1 en texto, 3:1 en texto grande y en trazos que transmiten informacion. Calcula el contraste, no lo estimes a ojo, y midelo tambien sobre la textura del fondo.
 - El color nunca es la unica senal: acompanalo con forma, etiqueta o posicion.
 - La eleccion se guarda en `localStorage` dentro de `try/catch`; el deck funciona igual si no esta disponible.
 
@@ -133,9 +152,10 @@ Graba cuadro por cuadro, asi que el resultado no depende de la velocidad de la m
 - Las diapositivas conceptuales clave incluyen una maqueta SVG, traza visual o micro-animacion que explica el mecanismo.
 - La historia tiene una tension de dos polos, al menos una pregunta de transicion («¿por que no...?»), un cierre circular conectado al inicio y lecciones separadas al final.
 - Ningun concepto se repite en dos diapositivas y cada slide se escanea en menos de 5 segundos.
-- Abre el archivo en un navegador y recorrelo entero: avanzar, retroceder, `B`, `P`, las 4 paletas y los modales funcionan sin errores de consola.
+- Abre el archivo en un navegador y recorrelo entero: avanzar, retroceder, `B`, `P`, las versiones clara y oscura y los modales funcionan sin errores de consola.
 - A 1280x720, 1440x900 y 1920x1080 ninguna slide necesita scroll ni recorta contenido, en su ultimo paso y con todos los textos dentro de su recuadro.
 - La vista de impresion muestra el estado final de cada slide.
+- La letra, los colores y el fondo se explican por el tema o por la marca, y las fuentes incrustadas cargan sin conexion.
 - Si no pudiste abrir un navegador, dilo al entregar en lugar de dar estas comprobaciones por hechas.
 
 ## Errores comunes
@@ -149,3 +169,4 @@ Graba cuadro por cuadro, asi que el resultado no depende de la velocidad de la m
 - **Sobrecargar la pantalla con texto o terminal**: codigo, tablas densas y comandos van al anexo.
 - **Repetir la misma plantilla en todas las slides**: elige el layout por intencion.
 - **Animar para lucirse**: si un paso no agrega una causa o un efecto, quitalo.
+- **Usar el mismo look en todos los temas**: si se repiten la paleta, la letra y el fondo de la presentacion anterior, vuelve a la idea central.
