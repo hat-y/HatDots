@@ -225,6 +225,30 @@ os = ["mac"]
 brew = ["raycast"]
 
 [[modules]]
+id = "omniwm"
+name = "OmniWM"
+# OmniWM's Settings window writes through these symlinks, so changes made in
+# the app show up as a diff in this repo.
+description = "OmniWM tiling window manager (Niri layout): settings, shell style and keybindings"
+default = false
+os = ["mac"]
+
+  [[modules.links]]
+  src = "os/mac/omniwm/settings.luau"
+  dst = "~/.config/omniwm/settings.luau"
+
+  [[modules.links]]
+  src = "os/mac/omniwm/init.luau"
+  dst = "~/.config/omniwm/init.luau"
+
+  [[modules.links]]
+  src = "os/mac/omniwm/shell.luau"
+  dst = "~/.config/omniwm/shell/shell.luau"
+
+[modules.casks]
+brew = ["omniwm"]
+
+[[modules]]
 id = "salesforce"
 name = "Salesforce tooling"
 description = "apex-jdtls.jar installer for sf.nvim, plus hat-sf to sync org logins through a private age-encrypted repo"

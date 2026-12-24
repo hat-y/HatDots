@@ -12,7 +12,7 @@ Dotfiles para macOS, adaptados desde la rama `omarchy-config-merge` de HatDots.
 |------------------------------|----------------------------------------------------|
 | Hyprland compositor          | No existe en macOS                                 |
 | `hypr/bindings.lua` (SUPER+X)| No hay compositor que capture keybinds globales    |
-| Yabai + skhd tiling          | Elegiste **minimal** (sin tiling WM)               |
+| Yabai + skhd tiling          | El tiling es **OmniWM** (layout Niri), no yabai    |
 | Karabiner-Elements           | Elegiste **minimal** (sin mapeos a nivel teclado)  |
 | Omarchy theme hot-reload     | Omarchy es una distro específica, no corre en Mac  |
 | Autostart Hyprland           | Sin compositor, no hay dónde colgar autostart      |
@@ -27,6 +27,10 @@ Dotfiles para macOS, adaptados desde la rama `omarchy-config-merge` de HatDots.
 - ✅ **tmux** con TPM, continuum, tmux-resurrect + scripts (`tmux-work`, `ghostty-tmux-new`)
 - ✅ **Ghostty** config completa (Gentleman Theme palette + macos-option-as-alt + Cmd+K clear + 52 shaders)
 - ✅ **Newsboat** + script `hat-news` con notificaciones nativas vía `osascript`
+
+### OmniWM (opcional)
+
+Tiling con layout Niri. Se instala con `hatdots --only omniwm` y necesita permiso de Accesibilidad. La config vive en `os/mac/omniwm` y se enlaza en `~/.config/omniwm`, así que lo que cambies desde Settings aparece como diff en este repo.
 
 ### Raycast (opcional)
 
