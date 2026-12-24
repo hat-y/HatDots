@@ -1,6 +1,6 @@
 ---
 name: presentaciones-divulgativas
-description: Crea, estructura o reescribe diapositivas HTML minimalistas, esteticas, sin emojis y con diagramas SVG y micro-animaciones conceptuales para explicar temas complejos de forma simple y memorable, combinando divulgacion clara (estilo Nate Gentile) y narrativa con hilo conductor (estilo Farid Dieck). Usala cuando el usuario pida armar, mejorar, revisar o simplificar una presentacion, slides, deck HTML o charla tecnica o conceptual para que sea facil de entender y explicar.
+description: Crea, estructura o reescribe diapositivas HTML minimalistas, esteticas, sin emojis y con diagramas SVG y micro-animaciones conceptuales para explicar temas complejos de forma simple y memorable, combinando divulgacion clara (estilo Nate Gentile) y narrativa con hilo conductor (estilo Farid Dieck). Usala cuando el usuario pida armar, mejorar, revisar o simplificar una presentacion, slides, deck HTML o charla tecnica o conceptual para que sea facil de entender y explicar, o un video explicativo animado a partir de ella. Entrega el guion del orador en un archivo aparte.
 ---
 
 # presentaciones-divulgativas
@@ -12,7 +12,8 @@ Transforma temas tecnicos o complejos en presentaciones HTML autocontenidas, min
 - El usuario quiere crear diapositivas para explicar un tema tecnico, arquitectonico o conceptual de manera simple.
 - Necesita reescribir o simplificar una presentacion existente con demasiada jerga, demasiados emojis o que se siente como documentacion.
 - Pide slides esteticas, minimalistas y profesionales con diagramas SVG, objetos visuales o animaciones en formato HTML autocontenido.
-- Prepara una charla con notas del orador para entender mejor el tema mientras lo explica.
+- Prepara una charla y necesita un guion para entender mejor el tema mientras lo explica.
+- Quiere un video o una version con mas movimiento para explicar el tema.
 
 ## Principios narrativos y pedagogicos
 
@@ -33,7 +34,7 @@ Transforma temas tecnicos o complejos en presentaciones HTML autocontenidas, min
 
 Una presentacion divulgativa se ve seria cuando cada elemento visual explica algo en lugar de decorar:
 
-- **Cero emojis en todo el HTML**: ni en titulos, tarjetas, listas, insignias, botones ni notas del orador. Usa tipografia fuerte, numeros grandes, geometria simple o trazos vectoriales.
+- **Cero emojis en todo el HTML**: ni en titulos, tarjetas, listas, insignias, botones ni en el guion. Usa tipografia fuerte, numeros grandes, geometria simple o trazos vectoriales.
 - **Objetos, imagenes y diagramas SVG propios**: representa la maqueta fisica y los conceptos clave con `<svg>` inline limpios (trazo de 1.5 a 2px, colores de las variables CSS de la paleta, sin sombras pesadas ni adornos) o con imagenes/capturas reales que aporte el usuario. Si un icono no ayuda a entender, eliminalo y deja espacio en blanco. Para reutilizar la maqueta, generala con una sola funcion o `<symbol>` y resalta en cada slide la pieza que se explica.
 - **Micro-animaciones conceptuales por pasos**: en las diapositivas centrales, cada avance muestra una causa y su efecto antes de pasar a la siguiente slide. Usa pequenas animaciones SVG o CSS que muestren el mecanismo en vivo: un flujo que se bifurca dibujando lineas con `stroke-dashoffset`, un componente fijo frente a otro que alterna versiones, un indicador que oscila para mostrar ruido, una cadena de pasos donde un fallo corta la serie, un corte visual sobre texto. Movimiento suave y sobrio.
 - **Impresion y accesibilidad**: respeta `@media (prefers-reduced-motion: reduce)` y asegurate de que `@media print` muestre todos los fragmentos y el estado final de cada diagrama. Truco: el estado final es el estilo base y los pasos pendientes se ocultan con una clase que solo aplica en `@media screen`. Con movimiento reducido los pasos siguen existiendo, pero cambian sin transicion.
@@ -60,7 +61,7 @@ Un unico archivo `.html` autocontenido (sin fuentes ni librerias externas):
 - **Estetica minimalista**: paleta sobria de alto contraste (fondo oscuro profundo o claro editorial), tipografia del sistema, mucho espacio en blanco y una sola idea principal por diapositiva.
 - **Pieza visual protagonista**: en los conceptos clave, la maqueta SVG animada, una traza paso a paso o una comparacion limpia, en lugar de tarjetas identicas con texto.
 - **Ritmo progresivo**: transiciones suaves entre slides (250 a 400 ms) y revelado progresivo de fragmentos o pasos al avanzar.
-- **Controles para presentar**: flechas y espacio, barra de progreso superior, panel «Notas del orador» con `N`, fondo con `B` y `@media print` listo para exportar a PDF con `P`.
+- **Controles para presentar**: flechas y espacio, barra de progreso superior, fondo con `B` y `@media print` listo para exportar a PDF con `P`.
 
 #### Viewport sin scroll
 
@@ -100,20 +101,39 @@ Usa el simulador solo si mover el control ensena algo que una traza no muestra.
 - El color nunca es la unica senal: acompanalo con forma, etiqueta o posicion.
 - La eleccion se guarda en `localStorage` dentro de `try/catch`; el deck funciona igual si no esta disponible.
 
-#### Panel del orador
+#### Guion del orador (archivo aparte)
 
-- `N` abre un panel con dos vistas: el guion paso a paso, que resalta el paso actual, y la historia completa de corrido. Incluye un boton para copiar el texto, con respaldo si `navigator.clipboard` falla al abrir el archivo local.
-- Escribe el guion como habla una persona: frases cortas, la pregunta de transicion y donde hacer una pausa. No repitas lo que ya se lee en pantalla.
-- El panel se ve si se comparte la pantalla completa. Avisalo al entregar y recomenda ensayar con el o copiar el guion a otro dispositivo.
+- Entrega el guion en `<nombre-del-deck>-guion.md`, junto al HTML. El HTML no lleva guion, notas, panel ni atajo `N`, tampoco ocultos o en comentarios: lo que ve el publico es solo la presentacion.
+- Empieza con la historia completa de corrido y sigue con el paso a paso: numero y titulo de cada slide, y que decir en cada paso, marcado como `[avanzar]`.
+- Escribelo como habla una persona: frases cortas, la pregunta de transicion y donde hacer una pausa. No repitas lo que ya se lee en pantalla.
+
+#### Modo video (solo si lo piden)
+
+Si el usuario pide un video o algo con mas movimiento, usa el mismo deck y suma continuidad entre pasos:
+
+- **Camara sobre la maqueta**: acerca, desplaza y aleja la escena con `transform` para llevar la mirada a la pieza que se explica. Un solo movimiento de camara por paso.
+- **Objetos que persisten**: la pieza que pasa de una escena a otra se mueve o se transforma; no desaparece y vuelve a aparecer.
+- **Tiempo de lectura**: cada paso dura lo que tarda en decirse su frase del guion (unas 150 palabras por minuto) mas una pausa breve, y nunca menos que su animacion. Anota la duracion de cada paso en el guion para poder grabar la voz encima.
+- **Contrato del deck**: expone `window.deck = { pasos: [{ slide, paso, ms }], irA(slide, paso) }`, con los pasos en orden. Con `?auto` se reproduce solo; con `?video` oculta los controles y no avanza por su cuenta, porque lo maneja el grabador.
+- Todo el movimiento va en CSS o Web Animations. El grabador no controla SMIL (`<animate>`), `<canvas>` ni `requestAnimationFrame`.
+
+Para obtener el MP4 (sin audio), desde un proyecto que tenga `playwright` o `playwright-core`, o apuntando `PLAYWRIGHT_DIR` a uno, y con `ffmpeg` instalado:
+
+```bash
+node <carpeta-de-esta-skill>/scripts/grabar-video.mjs deck.html deck.mp4 --fps 30 --size 1920x1080
+```
+
+Graba cuadro por cuadro, asi que el resultado no depende de la velocidad de la maquina. Extrae algunos cuadros con `ffmpeg` y miralos antes de entregar. Si falta una herramienta, entrega el deck con `?auto` y di que el MP4 quedo pendiente.
 
 ### 4. Auditar claridad y estetica antes de entregar
 
-- No queda ningun emoji en el HTML (ni en botones ni notas).
+- No queda ningun emoji en el HTML (ni en botones) ni en el guion.
+- El HTML no contiene el guion ni un atajo `N`, y el archivo del guion cubre todas las slides y pasos.
 - Ningun termino tecnico o sigla aparece antes de explicar su intuicion o recorrer su ejemplo paso a paso.
 - Las diapositivas conceptuales clave incluyen una maqueta SVG, traza visual o micro-animacion que explica el mecanismo.
 - La historia tiene una tension de dos polos, al menos una pregunta de transicion («¿por que no...?»), un cierre circular conectado al inicio y lecciones separadas al final.
 - Ningun concepto se repite en dos diapositivas y cada slide se escanea en menos de 5 segundos.
-- Abre el archivo en un navegador y recorrelo entero: avanzar, retroceder, `N`, `B`, `P`, las 4 paletas y los modales funcionan sin errores de consola.
+- Abre el archivo en un navegador y recorrelo entero: avanzar, retroceder, `B`, `P`, las 4 paletas y los modales funcionan sin errores de consola.
 - A 1280x720, 1440x900 y 1920x1080 ninguna slide necesita scroll ni recorta contenido, en su ultimo paso y con todos los textos dentro de su recuadro.
 - La vista de impresion muestra el estado final de cada slide.
 - Si no pudiste abrir un navegador, dilo al entregar en lugar de dar estas comprobaciones por hechas.
