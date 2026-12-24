@@ -48,6 +48,9 @@ export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
 
+# Shoin (optional module): zsh wrappers around the fish `notes` and `md`.
+[ -f ~/.config/hatdots/shoin.zsh ] && source ~/.config/hatdots/shoin.zsh
+
 # study-pipeline defaults for quill's on_stop hook (added 2026-08-26)
 export STUDY_MATERIA="General"
 # Uncomment and edit to override per session:

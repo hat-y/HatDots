@@ -149,17 +149,17 @@ No hace falta instalarlas a mano: cada módulo de `modules.toml` declara sus paq
 
 ### Shoin (opcional): leer y escribir notas sin distracciones
 
-[Shoin](https://github.com/nol00p/Shoin) es un lector/editor de Markdown para la terminal: una columna centrada, atajos de Vim, `[[links]]` que se siguen con `gf`, `![[embeds]]` e imágenes en Ghostty. Complementa a nvim + obsidian.nvim sobre `~/HatNotes`, no los reemplaza.
+[Shoin](https://github.com/nol00p/Shoin) es un lector/editor de Markdown para la terminal: una columna centrada, atajos de Vim, `[[links]]` que se siguen con `gf`, `![[embeds]]` e imágenes en Ghostty. Complementa a nvim + obsidian.nvim sobre `~/HatNotes`, no los reemplaza. En Linux y en macOS: el módulo opcional `shoin` instala el binario con cargo en `~/.local/bin` y deja `notes` y `md`. En macOS el shell es zsh, así que esos dos comandos llaman a las mismas funciones de fish.
 
 ```bash
-hatdots --only shoin      # instala Shoin con cargo en ~/.local/bin si falta (sin sudo)
+hatdots --only shoin      # cargo install en ~/.local/bin si falta (sin sudo)
 ```
 
 | Dónde | Qué hace |
 |---|---|
 | nvim, buffers markdown | `<leader>mr` lee la nota en Shoin (solo lectura), `<leader>mw` la escribe en modo zen; al cerrar, nvim recarga el archivo |
 | nvim, Telescope | En cualquier buscador (find_files, live_grep, ObsidianSearch, ObsidianQuickSwitch…) `Alt+R` abre lo elegido en Shoin para leer y `Alt+W` para escribir |
-| fish | `md ARCHIVO` (o `comando \| md`) muestra Markdown renderizado. `notes` busca en HatNotes por nombre con vista previa; `Ctrl-G` (o `notes -g`) busca dentro de las notas con ripgrep. Enter lee en Shoin, `ctrl-w` escribe, `ctrl-e` abre en nvim en la línea encontrada. `ctrl-n` crea una nota nueva con las plantillas de `7-Tmpl`, igual que `<leader>on*`/`om*`/`ol*` en nvim (log diario, concepto, artículo, proyecto, libro, sesión de lectura, materia, clase, TP, repaso), pide lo que haga falta (título, materia, libro) y la abre en Shoin para escribir |
+| fish, y zsh en macOS | `md ARCHIVO` (o `comando \| md`) muestra Markdown renderizado. `notes` busca en HatNotes por nombre con vista previa; `Ctrl-G` (o `notes -g`) busca dentro de las notas con ripgrep. Enter lee en Shoin, `ctrl-w` escribe, `ctrl-e` abre en nvim en la línea encontrada. `ctrl-n` crea una nota nueva con las plantillas de `7-Tmpl`, igual que `<leader>on*`/`om*`/`ol*` en nvim (log diario, concepto, artículo, proyecto, libro, sesión de lectura, materia, clase, TP, repaso), pide lo que haga falta (título, materia, libro) y la abre en Shoin para escribir |
 | Omarchy | `Super+Alt+N` abre la pantalla de inicio de Shoin en HatNotes (`i` escribe una nota nueva, `:w nombre.md` la guarda, `Space f e` explora). `Super+Alt+Shift+N` abre el buscador de `notes`; al cerrar la nota vuelve a él y `Esc` cierra la ventana. `Super+Alt+Ctrl+N` crea una nota con las plantillas (el mismo menú que `ctrl-n` en `notes`, o `notes -n`) y la abre en Shoin; al cerrarlo, o con `Esc` en el menú, se cierra la ventana |
 
 Dentro de Shoin, `gf` sigue un `[[link]]` (y crea la nota si no existe) y `Ctrl-^` vuelve; `gx` abre lo que no es una nota, como un PDF, una imagen o una URL, con la app del escritorio.

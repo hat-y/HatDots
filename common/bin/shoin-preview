@@ -6,9 +6,23 @@
 [ -n "$1" ] || { echo "usage: shoin-preview FILE" >&2; exit 2; }
 command -v shoin >/dev/null 2>&1 || { cat -- "$1"; exit; }
 
-SHOIN_FILE=$1 \
-SHOIN_COLS=${FZF_PREVIEW_COLUMNS:-${COLUMNS:-80}} \
-SHOIN_ROWS=${FZF_PREVIEW_LINES:-${LINES:-40}} \
-SHELL=/bin/sh \
-script -qec 'stty cols "$SHOIN_COLS" rows "$SHOIN_ROWS"; exec shoin -p "$SHOIN_FILE"' /dev/null </dev/null |
-  tr -d '\r'
+export SHOIN_FILE=$1
+export SHOIN_COLS=${FZF_PREVIEW_COLUMNS:-${COLUMNS:-80}}
+export SHOIN_ROWS=${FZF_PREVIEW_LINES:-${LINES:-40}}
+export SHELL=/bin/sh
+# The command string is expanded by the child shell, which inherits the
+# variables above. Linux script is util-linux (`-qec cmd file`); macOS script
+# is BSD (`-q file command...`) and rejects -c.
+cmd='stty cols "$SHOIN_COLS" rows "$SHOIN_ROWS"; exec shoin -p "$SHOIN_FILE"'
+case "$(uname -s)" in
+Darwin)
+	script -q /dev/null /bin/sh -c "$cmd" </dev/null
+	;;
+*)
+	script -qec "$cmd" /dev/null </dev/null
+	;;
+esac |
+	tr -d '\r' |
+	# macOS script prints "^D" and two backspaces before the command output.
+	# On a terminal the backspaces erase it; an fzf preview keeps the caret.
+	sed "1s/^$(printf '\136D\010\010')//"

@@ -671,9 +671,9 @@ default = false
 [[modules]]
 id = "shoin"
 name = "Shoin"
-description = "Shoin Markdown reader/writer for HatNotes: fish `md` and `notes` (names or content), nvim <leader>mr/<leader>mw and Telescope Alt+R/Alt+W, Super+Alt+N finder (all inert without shoin)"
+description = "Shoin Markdown reader/writer for HatNotes: fish `md` and `notes` (on macOS, the same commands from zsh), nvim <leader>mr/<leader>mw and Telescope Alt+R/Alt+W, Super+Alt+N on Omarchy (all inert without shoin)"
 default = false
-os = ["linux"]
+os = ["linux", "mac"]
 
   [[modules.links]]
   src = "common/fish/functions/md.fish"
@@ -687,16 +687,24 @@ os = ["linux"]
   src = "common/bin/shoin-preview"
   dst = "~/.local/bin/shoin-preview"
 
+  [[modules.links]]
+  # macOS shell is zsh. These wrappers call the fish functions above.
+  src = "os/mac/zsh/shoin.zsh"
+  dst = "~/.config/hatdots/shoin.zsh"
+  os = ["mac"]
+
   [[modules.post_install]]
   # The installer does not install AUR packages yet, so Shoin is built with
-  # cargo into ~/.local/bin (on PATH, no sudo). Idempotent; without cargo it
-  # only prints how to install it.
-  command = "command -v shoin >/dev/null 2>&1 || { command -v cargo >/dev/null 2>&1 && cargo install --locked --root ~/.local shoin; } || echo 'shoin: install it with `yay -S shoin` or `cargo install --locked --root ~/.local shoin`' >&2"
-  os = ["linux"]
+  # cargo into ~/.local/bin (on PATH, no sudo). rustup's cargo lives in
+  # ~/.cargo/bin, which a non-login sh -c does not have. Idempotent; without
+  # cargo it only prints how to install it.
+  command = 'PATH="$HOME/.cargo/bin:$PATH"; export PATH; command -v shoin >/dev/null 2>&1 || { command -v cargo >/dev/null 2>&1 && cargo install --locked --root "$HOME/.local" shoin; } || echo "shoin: cargo install --locked --root ~/.local shoin" >&2'
+  os = ["linux", "mac"]
 
 [modules.packages]
 aur = ["shoin"]
 pacman = ["fzf", "ripgrep", "util-linux"]
+brew = ["fish", "fzf", "ripgrep"]
 
 # ─── Optional: Books to Kindle (Omarchy shell plugin) ───────────────────
 
