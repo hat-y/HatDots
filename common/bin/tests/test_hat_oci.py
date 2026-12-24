@@ -156,6 +156,28 @@ class HatOci(unittest.TestCase):
         self.assertIn("difiere", r.stdout + r.stderr)
         self.no_leak(r)
 
+    def test_env_compares_contents_not_archive_metadata(self):
+        self.seed(self.a)
+        self.assertEqual(self.hat(self.a, "save").returncode, 0)
+        env = self.a["env_dir"] / "env"
+        os.utime(env, (1_000_000_000, 1_000_000_000))
+        head = run(["git", "-C", str(self.a["repo"]), "rev-parse", "HEAD"]).stdout
+
+        r = self.hat(self.a, "status")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        r = self.hat(self.a, "save")
+        self.assertIn("Sin cambios", r.stdout)
+        self.assertEqual(run(["git", "-C", str(self.a["repo"]), "rev-parse", "HEAD"]).stdout, head)
+
+        env.write_text(ENV_SECRET + "NEW=1\n")
+        r = self.hat(self.a, "status")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("env: local y guardado difieren", r.stderr)
+        self.no_leak(r)
+        env.write_text(ENV_SECRET)
+        env.rename(self.a["env_dir"] / "env.other")
+        self.assertEqual(self.hat(self.a, "status").returncode, 1)
+
     def test_config_with_tilde_key_file(self):
         self.seed(self.a)
         cfg = self.a["cfg"].read_text().replace(str(self.a["api_key"]), "~/.oci/facundo_gayoso_private.pem")

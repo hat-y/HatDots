@@ -167,6 +167,30 @@ pack_env() {
 	)
 }
 
+# Digest of the env files in a tar, by name and content. The raw archive also
+# carries mtimes and owners, which differ between machines.
+env_digest() {
+	local list name sum
+	list="$(tar -tf "$1")" || return 1
+	printf '%s\n' "$list" | LC_ALL=C sort | while IFS= read -r name; do
+		case "$name" in
+		env|env.*) ;;
+		*) continue ;;
+		esac
+		sum="$(tar -xOf "$1" "$name" | hash_of /dev/stdin)" || exit 1
+		printf '%s  %s\n' "$sum" "$name"
+	done
+}
+
+same_env() {
+	local a b
+	if [ ! -s "$1" ] || [ ! -s "$2" ]; then
+		[ ! -s "$1" ] && [ ! -s "$2" ]
+		return
+	fi
+	a="$(env_digest "$1")" && b="$(env_digest "$2")" && [ "$a" = "$b" ]
+}
+
 cmd_save() {
 	local key_path changed=0
 	prepare || exit 1
@@ -206,7 +230,7 @@ cmd_save() {
 			rm -f "$STORED_ENV"
 			changed=1
 		fi
-	elif [ -f "$STORED_ENV" ] && decrypt_file "$STORED_ENV" "$tmp2" 2>/dev/null && [ "$(hash_of "$tmp2")" = "$(hash_of "$tmp3")" ]; then
+	elif [ -f "$STORED_ENV" ] && decrypt_file "$STORED_ENV" "$tmp2" 2>/dev/null && same_env "$tmp2" "$tmp3"; then
 		:
 	else
 		age "${_age_args[@]}" -o "$tmp2" "$tmp3" || { err "age no pudo cifrar el env vault. No cambié nada."; exit 1; }
@@ -355,7 +379,7 @@ cmd_status() {
 		tmp3="$(mktemp "${TMPDIR:-/tmp}/hat-oci.XXXXXX")"
 		decrypt_file "$STORED_ENV" "$tmp3" || exit 1
 		pack_env "$tmp"
-		if [ "$(hash_of "$tmp3")" != "$(hash_of "$tmp")" ]; then
+		if ! same_env "$tmp3" "$tmp"; then
 			err "env: local y guardado difieren."
 			same=0
 		else
