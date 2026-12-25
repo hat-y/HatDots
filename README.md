@@ -57,9 +57,10 @@ git -C ~/.config/hatdots/sf-orgs pull --ff-only   # trae la clave nueva
 hat-sf rekey
 hat-ssh rekey
 hat-oci rekey
+hat-env rekey
 ```
 
-`hat-sf rekey` solo recifra las orgs; SSH y OCI tienen su propio `rekey` (un `save` no alcanza si el plaintext no cambió). Recién después `hat-sf sync` / `hat-ssh sync` / `hat-oci sync` pueden descifrar en la máquina nueva.
+`hat-sf rekey` solo recifra las orgs; SSH, OCI y los env tienen su propio `rekey` (un `save` no alcanza si el plaintext no cambió). Recién después `hat-sf sync` / `hat-ssh sync` / `hat-oci sync` / `hat-env sync` pueden descifrar en la máquina nueva.
 
 `hat-sf-export` y `hat-sf-import` siguen sirviendo para pasar un archivo con contraseña a mano (`~/sf-orgs.age`) sin dejarlo guardado. Ese archivo es una credencial: se importa y se borra. Ningún comando imprime las auth URL. Una org con el token vencido, revocado o logueada con JWT no se puede copiar: el comando la nombra y sigue con el resto. Esa se loguea a mano con `sf org login web --alias <alias>`.
 
@@ -84,6 +85,18 @@ hat-oci save      # cifra config + API key + env y los sube
 hat-oci sync      # restaura (deja .bak- si difería)
 hat-oci status    # compara por hash, sin imprimir OCIDs ni tokens
 ```
+
+### Archivos .env entre máquinas
+
+El módulo `env-sync` instala `hat-env`: mismo repo privado que `hat-sf`. Cifra cada `~/.config/*.env` por separado. No toca los `.env` de los proyectos.
+
+```bash
+hat-env save      # sube los que cambiaste; no pisa uno que cambió otra máquina
+hat-env sync      # trae los guardados (deja .bak- si reemplaza); respeta cambios sin guardar
+hat-env status    # cuáles faltan o difieren, sin imprimir nada
+```
+
+`save` no borra del repo los archivos que falten en esta máquina.
 
 ### Profiles de Gentle Shell
 
@@ -112,9 +125,9 @@ hat-wallpaper apply dark     # Linux/macOS: copia + intenta setear el fondo
 
 ### Checklist: máquina nueva (Mac / Windows / Linux)
 
-1. `./bootstrap.sh` (o `bootstrap.ps1`) e instalar al menos `salesforce`, `ssh-sync`, `oci-sync`, `agent-skills` (y `gentle-shell` / `wallpapers` si los querés). `agent-skills` en Linux y macOS baja las skills de terceros, sf-pi y sf-skills.
-2. `hat-sf init` en la máquina nueva → en una que ya descifra: `git -C ~/.config/hatdots/sf-orgs pull --ff-only && hat-sf rekey && hat-ssh rekey && hat-oci rekey` → en la nueva: `hat-sf sync`.
-3. `hat-ssh sync` (Hosts OCI) y `hat-oci sync` (CLI + API key + env).
+1. `./bootstrap.sh` (o `bootstrap.ps1`) e instalar al menos `salesforce`, `ssh-sync`, `oci-sync`, `env-sync`, `agent-skills` (y `gentle-shell` / `wallpapers` si los querés). `agent-skills` en Linux y macOS baja las skills de terceros, sf-pi y sf-skills.
+2. `hat-sf init` en la máquina nueva → en una que ya descifra: `git -C ~/.config/hatdots/sf-orgs pull --ff-only && hat-sf rekey && hat-ssh rekey && hat-oci rekey && hat-env rekey` → en la nueva: `hat-sf sync`.
+3. `hat-ssh sync` (Hosts OCI) y `hat-oci sync` (CLI + API key + env); `hat-env sync` (`~/.config/*.env`).
 4. Copiar las claves SSH de las VMs a `~/.ssh/` (modo 600). Probar: `ssh oci-demo`.
 5. Instalar OCI CLI si hace falta; `oci iam region list` debería autenticar.
 6. Gentle Shell: loguear providers una vez (auth no viaja). Profiles ya quedan del post-install.

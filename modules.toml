@@ -315,6 +315,22 @@ brew = ["age"]
 winget = ["FiloSottile.age"]
 
 [[modules]]
+id = "env-sync"
+name = "Env files sync"
+description = "hat-env: syncs ~/.config/*.env through the private age-encrypted repo of hat-sf"
+default = true
+os = ["linux", "mac", "windows"]
+
+  [[modules.links]]
+  src = "common/bin/hat-env"
+  dst = "~/.local/bin/hat-env"
+
+[modules.packages]
+pacman = ["age"]
+brew = ["age"]
+winget = ["FiloSottile.age"]
+
+[[modules]]
 id = "wallpapers"
 name = "HatDots wallpapers"
 # Small static Aether 2k pack (dark + light). Not the Omarchy live mp4s.
