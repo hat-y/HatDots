@@ -31,9 +31,20 @@ Lee el prompt buscando estos pares antes de cada medición:
 - «contesta todo» contra «una sola pregunta»;
 - «no repitas» contra «confirma siempre el pedido»;
 - «no inventes» contra una pregunta frecuente sin dato en la ficha;
-- lo que pide el prompt contra lo que después descarta un guard.
+- «pide la fecha» en los pasos contra «no la repreguntes si ya la dijo»;
+- un nombre genérico: se toma como el común en un lugar y se pregunta en otro;
+- «nunca lo repitas» en la herramienta contra «reintenta una vez» ante un error;
+- lo que pide el prompt contra lo que después descarta o reescribe un guard.
 
-El último es el más caro: el agente contesta bien y el código borra la respuesta.
+El último es el más caro: el agente contesta bien y el código cambia la respuesta.
+
+## Herramientas
+
+Su descripción y sus parámetros viajan en cada llamada: cuentan como prompt y pueden pesar tanto como él.
+
+- Un archivo por herramienta, con la misma forma: cuándo, cuándo no, qué no hacer nunca.
+- En la descripción va lo que el agente necesita antes de llamarla. Qué hacer con cada resultado va en la respuesta, que llega solo cuando ocurre.
+- Las acciones sin vuelta atrás repiten su condición de confirmación, aunque ocupe más. Es la única repetición que se paga a propósito.
 
 ## Achicar
 

@@ -39,6 +39,8 @@ node banco/registro.mjs decidir <id> publicar|descartar|seguir "motivo"
 4. Repite: con una corrida, la diferencia puede ser azar. Usa 3 repeticiones para decidir y más de 10 en un caso que a veces falla.
 5. Si algo falla, prueba lo mismo en la versión publicada antes de culpar al cambio.
 6. Una corrida cortada no cuenta como aprobada.
+7. Si cambias algo después de la corrida que pasó, esa corrida ya no vale.
+8. No cambies lo publicado en prueba mientras corre: mezcla dos versiones.
 
 ## Leer lo que pasó
 

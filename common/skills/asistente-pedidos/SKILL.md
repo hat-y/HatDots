@@ -1,17 +1,17 @@
 ---
 name: asistente-pedidos
-description: "Trigger: asistente de WhatsApp, bot de pedidos, agente de ventas, demo de asistente, order assistant, prompt de n8n. Crea y mide asistentes de pedidos."
+description: "Trigger: asistente de WhatsApp, bot de pedidos, agente de ventas, demo de asistente, order assistant, prompt de n8n, auditar prompt, achicar prompt. Crea, audita y mide asistentes de pedidos."
 license: Apache-2.0
 metadata:
   author: "facusbrr"
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Asistente de pedidos
 
 ## Activation Contract
 
-Úsala para crear, corregir o comparar un asistente que toma pedidos por WhatsApp o web, con n8n y un modelo. No la uses para bots sin pedidos ni para flujos de n8n sin conversación.
+Úsala para crear, corregir, auditar o comparar un asistente que toma pedidos por WhatsApp o web, con n8n y un modelo. No la uses para bots sin pedidos ni para flujos de n8n sin conversación.
 
 ## Hard Rules
 
@@ -30,6 +30,7 @@ metadata:
 |---|---|
 | Empieza una demo | Pasos 1 a 7 |
 | Contesta mal | Escribir el caso, verlo fallar, corregir, medir |
+| Hay un prompt hecho y se pide achicarlo o revisarlo | `references/auditar.md`, sin copiar la plantilla |
 | Dos modelos o prompts en duda | A/B con las mismas conversaciones y juez ciego |
 | Tarda | Leer la sección de demora en `medir.md` antes de cambiar el modelo |
 | Falta un dato de la empresa | Preguntarlo junto con los demás; mientras tanto, lo responde una persona |
@@ -54,6 +55,7 @@ Entrega: cómo probar (`npm run chat`, con `-- --cliente archivo.json` para otro
 
 - `references/ficha.md`: qué averiguar de la empresa.
 - `references/prompt.md`: cómo se escribe y se achica el prompt.
+- `references/auditar.md`: revisar y achicar el prompt de un asistente que ya existe.
 - `references/voz.md`: voz por país y repeticiones.
 - `references/guards.md`: qué decide el código y qué se frena.
 - `references/n8n.md`: orden del flujo.

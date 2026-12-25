@@ -31,3 +31,9 @@ De proyectos reales. Lee la fila antes de diseñar algo parecido.
 | «I'm a private…» no se frenaba y «we are buying» sí | El guard era de otro idioma | Probar los guards con habla real del idioma |
 | Banco en verde con una respuesta falsa | Nadie leyó las conversaciones aprobadas | Leer al menos cinco que pasaron |
 | Dos demos en el mismo n8n se pisaban | Mismo camino de webhook | El camino sale del nombre de la empresa |
+| Achicar las herramientas rompió pasos que andaban | Salían bien porque el modelo repetía un dato por costumbre | Lo que el código ya sabe lo completa el código, no el modelo |
+| Preguntaba bien y al cliente le llegaba otra pregunta | Un guard pensado para un flujo actuaba en otro | Comparar lo que escribió el agente con lo que salió, antes de tocar el prompt |
+| Preguntaba «¿E14 o E15?», un código interno | Sin sede elegida, el buscador empataba entre las variantes de todas | Pedir primero el dato que define la variante |
+| El prompt pedía preguntar y el buscador ya había elegido | Un sistema de atrás resolvía el nombre genérico | Que la empresa decida el criterio y aplicarlo en todos los caminos |
+| Un caso fallaba en el mensaje 3 y el arreglo no servía | La falla estaba en los mensajes de preparación, que nadie controla | Leer la conversación entera antes de buscar la causa |
+| Un arreglo pasó las pruebas y el banco, y rompió «premium» | Nadie probó los nombres que usa el cliente | Una revisión aparte que intente romperlo antes de publicar |
