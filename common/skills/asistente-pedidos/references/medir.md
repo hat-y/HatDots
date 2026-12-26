@@ -44,6 +44,8 @@ node banco/registro.mjs decidir <id> publicar|descartar|seguir "motivo"
 
 ## Leer lo que pasó
 
+Lee también las fallas que la corrida trata como ruido: una de ellas puede ser grave aunque pase una vez.
+
 Un banco en verde no alcanza: los casos miran el pedido y los eventos, casi nunca lo que se dijo. Antes de confiar, abre el informe (`node banco/informe.mjs --abrir`) y lee al menos cinco conversaciones **que pasaron**.
 
 En la primera demo de otro rubro pasó todo (25/25 críticos) y, a un taller sin cuenta, el asistente le contestó que el pedido no estaba confirmado porque su cuenta no estaba registrada, en el mismo turno en que lo creó.

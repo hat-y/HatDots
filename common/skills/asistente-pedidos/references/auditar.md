@@ -39,7 +39,7 @@ Una prueba por contradicción corregida, para que no vuelva.
 
 ## 6. Comprueba
 
-Corrida completa sobre la versión final, conversaciones a mano con los casos tocados y una revisión aparte que intente romperlo. Achicar destapa errores del código que el modelo venía tapando: si algo empeora, busca primero ahí.
+Corrida completa sobre la versión final, conversaciones a mano con los casos tocados y una revisión aparte que intente romperlo, repetida después de cada arreglo hasta que no encuentre nada grave. En un proyecto real, una corrida de 759 controles pasó con 7 errores nuevos adentro. Achicar destapa errores del código que el modelo venía tapando: si algo empeora, busca primero ahí.
 
 Prueba también los mensajes más comunes y cortos («hola, quiero 5 mil de súper»), no solo los del banco.
 
