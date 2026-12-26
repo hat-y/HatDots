@@ -41,3 +41,4 @@ De proyectos reales. Lee la fila antes de diseñar algo parecido.
 | «Quiero nafta, no eco» elegía la Eco | El código buscaba la palabra suelta | Elegir solo con una respuesta directa; ante la duda, preguntar |
 | Una consulta extra para aclarar un nombre perdía el precio | Reemplazaba la primera respuesta | La consulta extra solo mira; si no hay nada que aclarar, vale la primera |
 | El pedido quedó registrado sin número y el bot dijo «¿me repite?» | El guard solo reconocía el caso con número | Probar cada estado que devuelve el alta, no solo el bueno |
+| Una consulta se repetía sin fin y el cliente quedaba sin respuesta | Dos reconsultas se devolvían el pedido original y perdían lo ya mirado | Un tope total de consultas por mensaje que ninguna rama pueda borrar, y miles de cadenas al azar para buscar vueltas |
