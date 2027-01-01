@@ -827,12 +827,44 @@ pacman = ["curl", "git", "python", "xdg-utils", "desktop-file-utils", "vulkan-ic
 [[modules]]
 id = "skill-presentaciones"
 name = "Skill: presentaciones-divulgativas"
-description = "Agent skill to build minimal, animated HTML talks that explain complex topics simply (Pi / Gentle Shell)"
+description = "Agent skill to build minimal, animated HTML talks that explain complex topics simply (all agents)"
 default = true
 
   [[modules.links]]
   src = "common/skills/presentaciones-divulgativas"
+  dst = "~/.agents/skills/presentaciones-divulgativas"
+
+  [[modules.links]]
+  src = "common/skills/presentaciones-divulgativas"
+  dst = "~/.cursor/skills/presentaciones-divulgativas"
+
+  [[modules.links]]
+  src = "common/skills/presentaciones-divulgativas"
+  dst = "~/.claude/skills/presentaciones-divulgativas"
+
+  [[modules.links]]
+  src = "common/skills/presentaciones-divulgativas"
+  dst = "~/.codex/skills/presentaciones-divulgativas"
+
+  [[modules.links]]
+  src = "common/skills/presentaciones-divulgativas"
   dst = "~/.pi/agent/skills/presentaciones-divulgativas"
+
+  [[modules.links]]
+  src = "common/skills/presentaciones-divulgativas"
+  dst = "~/.gemini/skills/presentaciones-divulgativas"
+
+  [[modules.links]]
+  src = "common/skills/presentaciones-divulgativas"
+  dst = "~/.gemini/config/skills/presentaciones-divulgativas"
+
+  [[modules.links]]
+  src = "common/skills/presentaciones-divulgativas"
+  dst = "~/.config/opencode/skills/presentaciones-divulgativas"
+
+  [[modules.links]]
+  src = "common/skills/presentaciones-divulgativas"
+  dst = "~/.hermes/skills/presentaciones-divulgativas"
 
 [[modules]]
 id = "skill-asistente-pedidos"
