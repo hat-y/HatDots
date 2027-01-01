@@ -979,6 +979,92 @@ default = true
   src = "common/skills/asistente-pedidos"
   dst = "~/.config/opencode/skills/asistente-pedidos"
 
+# One skill directory, symlinked into every agent that loads user skills.
+# ~/.agents/skills is the shared spec dir; the rest are per-agent homes.
+[[modules]]
+id = "skill-outbound-b2b"
+name = "Skill: outbound-b2b-growth"
+description = "Agent skill to design, run, and audit B2B outbound micro-campaigns aimed at booked meetings (all agents)"
+default = true
+
+  [[modules.links]]
+  src = "common/skills/outbound-b2b-growth"
+  dst = "~/.agents/skills/outbound-b2b-growth"
+
+  [[modules.links]]
+  src = "common/skills/outbound-b2b-growth"
+  dst = "~/.cursor/skills/outbound-b2b-growth"
+
+  [[modules.links]]
+  src = "common/skills/outbound-b2b-growth"
+  dst = "~/.claude/skills/outbound-b2b-growth"
+
+  [[modules.links]]
+  src = "common/skills/outbound-b2b-growth"
+  dst = "~/.codex/skills/outbound-b2b-growth"
+
+  [[modules.links]]
+  src = "common/skills/outbound-b2b-growth"
+  dst = "~/.pi/agent/skills/outbound-b2b-growth"
+
+  [[modules.links]]
+  src = "common/skills/outbound-b2b-growth"
+  dst = "~/.gemini/skills/outbound-b2b-growth"
+
+  [[modules.links]]
+  src = "common/skills/outbound-b2b-growth"
+  dst = "~/.gemini/config/skills/outbound-b2b-growth"
+
+  [[modules.links]]
+  src = "common/skills/outbound-b2b-growth"
+  dst = "~/.config/opencode/skills/outbound-b2b-growth"
+
+  [[modules.links]]
+  src = "common/skills/outbound-b2b-growth"
+  dst = "~/.hermes/skills/outbound-b2b-growth"
+
+[[modules]]
+id = "skill-outbound-prompts"
+name = "Skill: outbound-prompt-playbook"
+description = "Agent skill with the Vantegrate outbound prompt playbook for Pipeline and Instantly (Touch 1, anti-hallucination triggers). Linked into every installed agent skill directory."
+default = true
+
+  [[modules.links]]
+  src = "common/skills/outbound-prompt-playbook"
+  dst = "~/.agents/skills/outbound-prompt-playbook"
+
+  [[modules.links]]
+  src = "common/skills/outbound-prompt-playbook"
+  dst = "~/.cursor/skills/outbound-prompt-playbook"
+
+  [[modules.links]]
+  src = "common/skills/outbound-prompt-playbook"
+  dst = "~/.claude/skills/outbound-prompt-playbook"
+
+  [[modules.links]]
+  src = "common/skills/outbound-prompt-playbook"
+  dst = "~/.codex/skills/outbound-prompt-playbook"
+
+  [[modules.links]]
+  src = "common/skills/outbound-prompt-playbook"
+  dst = "~/.pi/agent/skills/outbound-prompt-playbook"
+
+  [[modules.links]]
+  src = "common/skills/outbound-prompt-playbook"
+  dst = "~/.gemini/skills/outbound-prompt-playbook"
+
+  [[modules.links]]
+  src = "common/skills/outbound-prompt-playbook"
+  dst = "~/.gemini/config/skills/outbound-prompt-playbook"
+
+  [[modules.links]]
+  src = "common/skills/outbound-prompt-playbook"
+  dst = "~/.config/opencode/skills/outbound-prompt-playbook"
+
+  [[modules.links]]
+  src = "common/skills/outbound-prompt-playbook"
+  dst = "~/.hermes/skills/outbound-prompt-playbook"
+
 # Gentle's own skills stay with the gentle-shell installer. This module is
 # the rest: the three kept in common/skills (first-principles,
 # higiene-comentarios-codigo, humanize), n8n, impeccable, archify, angular-developer,
