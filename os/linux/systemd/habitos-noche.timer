@@ -1,0 +1,11 @@
+[Unit]
+Description=Nightly habit reminder
+
+[Timer]
+OnCalendar=*-*-* 00:30:00
+Persistent=false
+AccuracySec=1min
+Unit=habitos-noche.service
+
+[Install]
+WantedBy=timers.target

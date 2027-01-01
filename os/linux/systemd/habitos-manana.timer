@@ -1,0 +1,11 @@
+[Unit]
+Description=Weekday morning habit reminder
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 10:00:00
+Persistent=true
+AccuracySec=1min
+Unit=habitos-manana.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,6 @@
+[Unit]
+Description=Habit reminder: close the day if still active
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/habito aviso-noche

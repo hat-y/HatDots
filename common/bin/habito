@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""habito: daily habit log and reminders.
+
+Usage:
+  habito HORAS ENERGIA si|no [mañana|tarde|noche] [--fecha AAAA-MM-DD]
+      Log one day (yesterday by default). HORAS is the sleep of the night after
+      that day (0-24), ENERGIA is 1-5; both accept "s/d". si|no: used the phrase.
+  habito aviso-manana   Remind to log and of the phrase.
+  habito aviso-noche    Remind to close the day, only if still writing.
+
+Env:
+  HATNOTES_PATH  Vault root (default: ~/HatNotes)
+  ENGRAM_DB      Engram database, read-only (default: ~/.engram/engram.db)
+"""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import datetime as dt
+import os
+import re
+import sqlite3
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HEADER = "| Fecha | Dormí (h) | Energía (1-5) | Usé la frase | Mejor momento |"
+SEPARATOR = "|---|---|---|---|---|"
+MOMENTS = {"mañana": "mañana", "manana": "mañana", "tarde": "tarde", "noche": "noche"}
+PHRASE = "Creo X, porque Y. Estaría equivocado si Z."
+ACTIVE_MINUTES = 45
+REMINDER = re.compile(r"<system-reminder\b[^>]*>.*?(?:</system-reminder\b[^>]*>|\Z)", re.S)
+
+
+def log_path() -> Path:
+    root = Path(os.environ.get("HATNOTES_PATH") or Path.home() / "HatNotes")
+    return root / "4-Projs" / "Habitos" / "registro.md"
+
+
+def hours(text: str) -> str:
+    if text == "s/d":
+        return text
+    value = float(text.replace(",", "."))
+    if not 0 <= value <= 24:  # also rejects nan
+        raise argparse.ArgumentTypeError("las horas van de 0 a 24")
+    return f"{value:.2f}".rstrip("0").rstrip(".")
+
+
+def energy(text: str) -> str:
+    if text not in {"1", "2", "3", "4", "5", "s/d"}:
+        raise argparse.ArgumentTypeError("la energía va de 1 a 5, o s/d")
+    return text
+
+
+def used(text: str) -> str:
+    value = {"si": "si", "sí": "si", "no": "no"}.get(text.lower())
+    if value is None:
+        raise argparse.ArgumentTypeError("la frase es si o no")
+    return value
+
+
+def moment(text: str) -> str:
+    value = "s/d" if text == "s/d" else MOMENTS.get(text.lower())
+    if value is None:
+        raise argparse.ArgumentTypeError("el momento es mañana, tarde o noche")
+    return value
+
+
+def row_date(line: str) -> str | None:
+    cell = line.strip().strip("|").split("|")[0].strip()
+    return cell if re.fullmatch(r"\d{4}-\d{2}-\d{2}", cell) else None
+
+
+def upsert(text: str, date: str, row: str) -> str:
+    """Put `row` in the log table, sorted by date; nothing else changes."""
+    lines = text.splitlines(keepends=True)
+    start = next((i for i, line in enumerate(lines) if line.startswith("| Fecha |")), None)
+    if start is None:
+        gap = "" if not text else "\n" if text.endswith("\n") else "\n\n"
+        return f"{text}{gap}{HEADER}\n{SEPARATOR}\n{row}\n"
+
+    first = start + 2  # after header and separator
+    end = first
+    while end < len(lines) and lines[end].startswith("|"):
+        end += 1
+    newline = "\r\n" if lines[start].endswith("\r\n") else "\n"
+    body = [line.rstrip("\r\n") for line in lines[first:end]]
+    other = [line for line in body if row_date(line) is None]
+    dated = [line for line in body if row_date(line) not in (None, date)]
+    table = other + sorted(dated + [row], key=row_date)
+    head = "".join(lines[:first])
+    if not head.endswith("\n"):
+        head += newline
+    return head + "".join(line + newline for line in table) + "".join(lines[end:])
+
+
+def write_atomic(path: Path, text: str, mode: int) -> None:
+    fd, temp = tempfile.mkstemp(dir=path.parent, prefix=".registro-")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="") as handle:
+            handle.write(text)
+        os.chmod(temp, mode)
+        os.replace(temp, path)
+    finally:
+        with contextlib.suppress(FileNotFoundError):
+            os.unlink(temp)
+
+
+def save(date: dt.date, cells: list[str]) -> Path:
+    path = log_path().resolve()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists():
+        with path.open(encoding="utf-8", newline="") as handle:
+            text = handle.read()
+        mode = path.stat().st_mode & 0o777
+    else:
+        text, mode = "# Registro diario\n", 0o644
+    row = "| " + " | ".join([date.isoformat(), *cells]) + " |"
+    write_atomic(path, upsert(text, date.isoformat(), row), mode)
+    return path
+
+
+def recently_active(now: dt.datetime) -> bool:
+    """True if the user wrote a prompt in the last minutes (simple filter)."""
+    db = Path(os.environ.get("ENGRAM_DB") or Path.home() / ".engram" / "engram.db")
+    since = (now.astimezone(dt.timezone.utc) - dt.timedelta(minutes=ACTIVE_MINUTES))
+    try:
+        with contextlib.closing(sqlite3.connect(db.resolve().as_uri() + "?mode=ro",
+                                                uri=True)) as con:
+            rows = con.execute("select content from user_prompts where created_at >= ?",
+                               (since.strftime("%Y-%m-%d %H:%M:%S"),)).fetchall()
+    except sqlite3.Error as exc:
+        print(f"habito: no pude leer Engram: {exc}", file=sys.stderr)
+        return False
+    for (content,) in rows:
+        text = REMINDER.sub("", content or "").strip()
+        if text and not text.startswith("<") and "agent-message" not in text[:200] \
+                and len(text) <= 1500:
+            return True
+    return False
+
+
+def notify_send(title: str, body: str) -> None:
+    subprocess.run(["notify-send", "--app-name=habito", title, body], check=True)
+
+
+def main(argv: list[str] | None = None, *, today: dt.date | None = None,
+         now: dt.datetime | None = None, notify=notify_send) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv == ["aviso-manana"]:
+        notify("Hábitos", f"Anotá ayer: habito 7 4 si noche\n{PHRASE}")
+        return 0
+    if argv == ["aviso-noche"]:
+        if recently_active(now or dt.datetime.now(dt.timezone.utc)):
+            notify("Hábitos", "Dejá escrito el próximo paso y decidí a qué hora te levantás.")
+        return 0
+
+    parser = argparse.ArgumentParser(prog="habito", description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("horas", type=hours)
+    parser.add_argument("energia", type=energy)
+    parser.add_argument("frase", type=used)
+    parser.add_argument("momento", type=moment, nargs="?", default="s/d")
+    parser.add_argument("--fecha", type=dt.date.fromisoformat)
+    args = parser.parse_args(argv)
+    date = args.fecha or (today or dt.date.today()) - dt.timedelta(days=1)
+    path = save(date, [args.horas, args.energia, args.frase, args.momento])
+    print(f"Anotado {date.isoformat()} en {path}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

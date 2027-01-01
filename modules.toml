@@ -866,6 +866,89 @@ default = true
   src = "common/skills/presentaciones-divulgativas"
   dst = "~/.hermes/skills/presentaciones-divulgativas"
 
+# The skill reads the local Engram database, so each machine only measures the
+# prompts written on it. The desktop reminders are Linux only (systemd timers
+# and notify-send); the daily log lives in the HatNotes vault.
+[[modules]]
+id = "skill-habitos"
+name = "Skill: revision-habitos"
+description = "Agent skill and `habito` command to log and review working habits (all agents), with two desktop reminders on Linux"
+default = true
+
+  [[modules.links]]
+  src = "common/skills/revision-habitos"
+  dst = "~/.agents/skills/revision-habitos"
+  os = ["linux", "mac"]
+
+  [[modules.links]]
+  src = "common/skills/revision-habitos"
+  dst = "~/.cursor/skills/revision-habitos"
+  os = ["linux", "mac"]
+
+  [[modules.links]]
+  src = "common/skills/revision-habitos"
+  dst = "~/.claude/skills/revision-habitos"
+  os = ["linux", "mac"]
+
+  [[modules.links]]
+  src = "common/skills/revision-habitos"
+  dst = "~/.codex/skills/revision-habitos"
+  os = ["linux", "mac"]
+
+  [[modules.links]]
+  src = "common/skills/revision-habitos"
+  dst = "~/.pi/agent/skills/revision-habitos"
+  os = ["linux", "mac"]
+
+  [[modules.links]]
+  src = "common/skills/revision-habitos"
+  dst = "~/.gemini/skills/revision-habitos"
+  os = ["linux", "mac"]
+
+  [[modules.links]]
+  src = "common/skills/revision-habitos"
+  dst = "~/.gemini/config/skills/revision-habitos"
+  os = ["linux", "mac"]
+
+  [[modules.links]]
+  src = "common/skills/revision-habitos"
+  dst = "~/.config/opencode/skills/revision-habitos"
+  os = ["linux", "mac"]
+
+  [[modules.links]]
+  src = "common/skills/revision-habitos"
+  dst = "~/.hermes/skills/revision-habitos"
+  os = ["linux", "mac"]
+
+  [[modules.links]]
+  src = "common/bin/habito"
+  dst = "~/.local/bin/habito"
+  os = ["linux", "mac"]
+
+  [[modules.links]]
+  src = "os/linux/systemd/habitos-manana.service"
+  dst = "~/.config/systemd/user/habitos-manana.service"
+  os = ["linux"]
+
+  [[modules.links]]
+  src = "os/linux/systemd/habitos-manana.timer"
+  dst = "~/.config/systemd/user/habitos-manana.timer"
+  os = ["linux"]
+
+  [[modules.links]]
+  src = "os/linux/systemd/habitos-noche.service"
+  dst = "~/.config/systemd/user/habitos-noche.service"
+  os = ["linux"]
+
+  [[modules.links]]
+  src = "os/linux/systemd/habitos-noche.timer"
+  dst = "~/.config/systemd/user/habitos-noche.timer"
+  os = ["linux"]
+
+  [[modules.post_install]]
+  command = 'if ! systemctl --user show-environment >/dev/null 2>&1; then echo "systemctl --user unavailable (no user bus); skipping habitos timers"; else systemctl --user daemon-reload && systemctl --user enable --now habitos-manana.timer habitos-noche.timer; fi'
+  os = ["linux"]
+
 [[modules]]
 id = "skill-asistente-pedidos"
 name = "Skill: asistente-pedidos"
